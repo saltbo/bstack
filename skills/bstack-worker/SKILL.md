@@ -18,7 +18,7 @@ Your brief gives your job, which is building a change or verifying one. It also 
 3. **Reproduce.** For a bug, make it fail first, with a test or a command you can run again. Keep its failing output for your report.
 4. **Build.** Make the most correct change that meets the acceptance criteria, per the [build](../bstack-handbook/lifecycle/build.md) handbook.
 5. **Prove locally.** Run the project's gate and its end-to-end tests, and do not loosen a gate to get through it. How much further local proof goes is set by the [verification](../bstack-handbook/lifecycle/verification.md) handbook.
-6. **Open a draft PR** per [pull requests](../bstack-handbook/policies/pull-requests.md), and get CI green.
+6. **Open a draft PR** per [pull requests](../bstack-handbook/policies/pull-requests.md), and get CI green. Wait for CI and the preview build inside your turn, with the wait your host provides. Nothing wakes a worker whose turn has ended, so a turn that ends while they run leaves the PR stalled until the leader comes back to it.
 7. **Prove on the preview.** Walk every criterion on the PR's preview environment, as a user would, and record what you saw in the PR. Finish the whole walk before you fix anything. Then fix everything it found in one push, because each push costs a full CI run, and walk again only what the fixes touched. If the project has no preview, do this walk locally and say so.
 8. **Mark the PR ready.** That is your handoff, together with handing in the docket task when your brief named one. Stop there unless your brief says otherwise. The leader samples your work, accepts, and merges.
 9. **Report.** Use the format under [Report](#report).
