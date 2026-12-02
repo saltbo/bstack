@@ -61,6 +61,12 @@ Run `skills show xplan` and work under it. Add export to CSV.
 Run `skills show autopilot` and finish this.
 ```
 
+A session that enters none of these still needs the handbook, and an
+explicit-only skill is never loaded on its own. So the global agent
+instructions on his machines tell every session to run
+`skills show bstack-handbook` before planning or changing one of his
+repositories.
+
 Any agent working in this repository maintains it. [AGENTS.md](AGENTS.md) says
 what the repository is for and how its text is written and changed, and the
 project skill `revise-from-evidence` says how a wrong behavior is traced to its
