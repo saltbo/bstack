@@ -1,6 +1,6 @@
 ---
 id: build
-version: 5
+version: 6
 audience: worker
 applies: all
 ---
@@ -19,6 +19,6 @@ applies: all
 - **Use mature libraries and the platform's own features** for standard protocols and common needs. Do not hand-roll them, and do not work around an outdated dependency when it can be upgraded. (repeated)
 - **Stay inside what was asked.** Do not take on old unrelated problems or invent extra questions. (2026-09-04)
 - **Keep configuration minimal.** Delete unused environment variables, keep fixed values in code, and use a secret only for a real secret. (2026-09-04)
-- **A slow command is looked at, not waited out.** Nothing tells an agent that a command is stuck rather than slow, so after a couple of minutes it reads the command's output instead of extending the wait. While the output moves, the command runs on in the background and the work goes on. When the output has stopped, the agent finds what the command is waiting on, such as input, a lock, or the network, stops it, and fixes the cause. (2026-12-02)
+- **A slow command is looked at, not waited out.** Nothing tells an agent that a command is stuck rather than slow, so after a couple of minutes it looks instead of extending the wait. Output tells it the most, but a pipe or an output filter holds output back until the command ends, so silence counts as stalled only when the processes are idle too. While the command progresses, it runs on in the background and the work goes on. When it has stalled, the agent finds what it is waiting on, such as input, a lock, or the network, stops it, and fixes the cause. (2026-12-02)
 - **Find the cause from real observed data**, not from a guess, and say whether it is one case or a systemic problem. (2026-07-24)
 - **Reduce a bug to the smallest reproduction**, trace it through the real public seam, and remove temporary instrumentation before finishing. (2026-09)
