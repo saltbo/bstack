@@ -428,3 +428,24 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: Acceptance asked only whether CI was green, so nobody noticed it took 4.5 to 20 minutes per PR.
 - Expect: Workers report how long CI took, the leader compares it with the budget, and an overrun becomes a maintenance change ahead of the next feature without holding the PR.
 - Outcome: pending
+
+## project@6 (2026-12-01)
+
+- Source: Saltbo, 2026-12-01: sign-in was always OIDC, Realmroot is only the provider in use, and his two starters differ in sign-in; saltbo/bstack issue 43
+- Saw: project@5 required Realmroot over OIDC and named only saas-web-starter, a narrowing made in the 2026-11-15 rewrite that he never decided.
+- Expect: Sign-in is OIDC with any provider, and a full-stack web project starts from either starter.
+- Outcome: pending
+
+## identity@6 (2026-12-01)
+
+- Source: Saltbo, 2026-12-01: sign-in was always OIDC, Realmroot is only the provider in use, and his two starters differ in sign-in; saltbo/bstack issue 43
+- Saw: identity@5 sent every sign-in check to the shared Realmroot test account, which does not exist in an app with its own sign-in, such as the ZPan preview.
+- Expect: Only an app that signs in through Realmroot uses the shared account. Any other app has an account of its own, noted in the project's instructions.
+- Outcome: pending
+
+## verification@9 (2026-12-01)
+
+- Source: Saltbo, 2026-12-01: sign-in was always OIDC, Realmroot is only the provider in use, and his two starters differ in sign-in; saltbo/bstack issue 43
+- Saw: verification@8 said the test profile's sign-in needs no credentials, which holds only for an app that uses Realmroot.
+- Expect: An agent expects a credential-free sign-in only on a Realmroot app, and on any other app uses the account the project names.
+- Outcome: pending

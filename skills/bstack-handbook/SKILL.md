@@ -30,7 +30,7 @@ A task runs on one version from start to finish. A gap or a wrong entry is repor
 <!-- index:start -->
 | Handbook | Version | For | Applies to |
 | --- | --- | --- | --- |
-| [project](lifecycle/project.md) | 5 | leader | all |
+| [project](lifecycle/project.md) | 6 | leader | all |
 | [planning](lifecycle/planning.md) | 4 | leader | all |
 | [design](lifecycle/design.md) | 3 | worker | all |
 | [openapi](lifecycle/openapi.md) | 3 | worker | projects with an HTTP API |
@@ -39,7 +39,7 @@ A task runs on one version from start to finish. A gap or a wrong entry is repor
 | [frontend](lifecycle/frontend.md) | 2 | worker | projects with a web frontend |
 | [build](lifecycle/build.md) | 4 | worker | all |
 | [testing](lifecycle/testing.md) | 2 | worker | all |
-| [verification](lifecycle/verification.md) | 8 | leader, worker | all |
+| [verification](lifecycle/verification.md) | 9 | leader, worker | all |
 | [versioning](lifecycle/versioning.md) | 1 | leader, worker | all |
 | [deploy](lifecycle/deploy.md) | 2 | leader | services we run |
 | [release](lifecycle/release.md) | 1 | leader | artifacts others install |
@@ -51,7 +51,7 @@ A task runs on one version from start to finish. A gap or a wrong entry is repor
 | [authority](policies/authority.md) | 2 | leader | all |
 | [resources](policies/resources.md) | 1 | leader | all |
 | [follow-ups](policies/follow-ups.md) | 6 | leader, worker | all |
-| [identity](policies/identity.md) | 5 | leader, worker | all |
+| [identity](policies/identity.md) | 6 | leader, worker | all |
 | [reporting](policies/reporting.md) | 2 | leader | all |
 | [pull-requests](policies/pull-requests.md) | 4 | leader, worker | all |
 | [skills](policies/skills.md) | 9 | leader, worker | all |
