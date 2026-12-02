@@ -52,8 +52,8 @@
     "hash": "bd17312cf5c538d4"
   },
   "identity": {
-    "version": 5,
-    "hash": "c28dadfcd8c2b7b2"
+    "version": 6,
+    "hash": "008f96f28d19de90"
   },
   "openapi": {
     "version": 3,
@@ -68,8 +68,8 @@
     "hash": "1e8bd14f1c36ca38"
   },
   "project": {
-    "version": 5,
-    "hash": "c418009441345745"
+    "version": 6,
+    "hash": "8093ad55427e2168"
   },
   "pull-requests": {
     "version": 4,
@@ -96,8 +96,8 @@
     "hash": "6d37a488087cffa1"
   },
   "verification": {
-    "version": 8,
-    "hash": "02092ab6d95731d0"
+    "version": 9,
+    "hash": "b87af0a5b0620f8e"
   },
   "versioning": {
     "version": 1,

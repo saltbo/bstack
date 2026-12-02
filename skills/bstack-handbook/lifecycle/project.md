@@ -1,6 +1,6 @@
 ---
 id: project
-version: 5
+version: 6
 audience: leader
 applies: all
 ---
@@ -12,8 +12,8 @@ applies: all
 - **A project declares its type and its facts, not its rules.** Its `AGENTS.md` carries the block described in the [index](../SKILL.md). Rules live in this handbook.
 - **A fact in the block is verified before it is written.** Whoever records it has checked it against the running system or the configuration that controls it. A fact that was inferred and could not be checked is labelled as inferred, with what it was inferred from. (2026-11-15)
 - **A new product gets its own repository.** A separate client app gets its own repository too. (2026-10-02, 2026-07-09)
-- **A full-stack web project starts from `saas-web-starter`**, with frontend and backend in one repository, on the Workers runtime, with pnpm and the latest toolchain. (2026-10-15)
-- **Sign-in is Realmroot over OIDC.** The app checks tokens and permissions in API middleware and builds no login or session layer of its own. (2026-05-26, 2026-11-15)
+- **A full-stack web project starts from `saas-web-starter` or `saas-web-starter-plus`**, with frontend and backend in one repository, on the Workers runtime, with pnpm and the latest toolchain. (2026-10-15, 2026-12-01)
+- **Sign-in is OIDC.** The app delegates it to an OIDC provider, checks tokens and permissions in API middleware, and builds no login or session layer of its own. The rule names no provider. Realmroot is the one his projects use. (2026-05-26, 2026-12-01)
 - **Every repository has a `spec/` folder of `.feature` files** as the source of truth for product behavior, and its gate checks that each scenario is covered by a test, per [testing](testing.md). Markdown does not hold product behavior or API descriptions. (2026-06-27, 2026-09-03, 2026-11-15)
 - **`spec/README.md` opens with the product's positioning**: what the product is, who it is for, what it does, and what it deliberately does not do. Every feature is judged against it, per [planning](planning.md), and it sits where every change in behavior starts. (2026-11-26)
 - **A product with a user interface has `UX.md` and `DESIGN.md` at the repository root**, per [frontend](frontend.md). A missing one is a gap to close, like a missing `spec/`. (2026-11-26)

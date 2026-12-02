@@ -1,6 +1,6 @@
 ---
 id: verification
-version: 8
+version: 9
 audience: leader, worker
 applies: all
 ---
@@ -42,7 +42,7 @@ How a change is verified on its way from "built" to "merged", without the two si
 - **Everything else is a follow-up**, filed per [follow-ups](../policies/follow-ups.md). That covers a gap that needs code the change does not contain, anything read but not run, style, naming, and ideas. (2026-11-15)
 - **Second check.** Use one verifier when the change touches authentication or authorization, money, persisted data or a migration, a public contract, or concurrency, or when Saltbo asks. It walks every criterion on the preview in place of the leader's sample and is asked which criteria do not hold, not to find problems. The leader still makes its four checks and decides. (2026-11-15)
 - **Checking costs less than building.** When checking a PR has taken longer than building it, stop and rethink its size or its criteria. (2026-11-15)
-- **A browser is driven with ego-browser**, in the test profile that the user-level agent instructions name. The shared test account is already signed in there, so a sign-in needs no credentials and no human check. (2026-11-15)
+- **A browser is driven with ego-browser**, in the test profile that the user-level agent instructions name. The shared test account is signed in to Realmroot there, so signing in to an app that uses Realmroot needs no credentials and no human check. (2026-11-15, 2026-12-01)
 - **Proof is from a user's point of view**, through the real UI, CLI, or API with real data. It does not depend on reading the database or the source, and a timeout is never a pass. (2026-07-30)
 - **Verification runs to the end.** A blocker met while proving is investigated and fixed. Only after several different attempts may a check be skipped, and the report names what was skipped, why, and the evidence. (2026-05-05)
 - **Normal flows.** Extreme edge cases are not part of acceptance unless the criteria name them. (2026-09-05)
