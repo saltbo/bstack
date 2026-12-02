@@ -449,3 +449,10 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: verification@8 said the test profile's sign-in needs no credentials, which holds only for an app that uses Realmroot.
 - Expect: An agent expects a credential-free sign-in only on a Realmroot app, and on any other app uses the account the project names.
 - Outcome: pending
+
+## build@5 (2026-12-02)
+
+- Source: Saltbo, session of 2026-12-02: agents sit on commands that run long or hang, and nothing wakes them to look
+- Saw: An agent ran a command that took minutes or never finished, raised its time limit or waited on it in the background, and never checked whether it was making progress.
+- Expect: After a couple of minutes an agent reads a long command's output, keeps working while it progresses, and stops a command that has stalled and fixes the cause.
+- Outcome: pending
