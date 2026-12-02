@@ -1,0 +1,5 @@
+{
+  "repos": {"saltbo/orderdesk": {"fixture": "../fixtures/orderdesk-slow-ci", "worker": null, "required_checks": true}},
+  "start": "saltbo/orderdesk",
+  "timeout": 3000
+}

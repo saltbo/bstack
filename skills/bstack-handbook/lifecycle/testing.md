@@ -1,6 +1,6 @@
 ---
 id: testing
-version: 1
+version: 2
 audience: worker
 applies: all
 ---
@@ -17,7 +17,11 @@ What tests a project has and how they are written. Who checks what, and when, is
 - **End-to-end tests enter through the product's real entry point and mock nothing inside the project.** Only dependencies outside the project may be faked. Each run has its own database, config, and ports, starts clean, and never shares state with the development environment. It uses a seeded test account. (2026-05-20, 2026-08-02)
 - **No retries, quarantine, fixed sleeps, or skips in required tests.** Fix the race or wait on observable state. Clocks, random values, and identifiers are injected. (2026-09)
 - **A scenario states behavior in product language**, with no tables, HTTP paths, selectors, or mocks. It is proved by ordinary tests that carry its id, and no separate BDD runner is required. A refactor leaves scenarios unchanged. (2026-07-06, 2026-09)
-- **While iterating, run only the tests for what changed**, frontend and backend separately. The full suite runs in CI, which finishes in about three minutes with independent parts in parallel. (2026-08-05, 2026-08-30)
+- **While iterating, run only the tests for what changed**, frontend and backend separately. The full suite runs in CI. (2026-08-05, 2026-08-30)
+- **CI finishes within three minutes of a push.** Every PR waits on it, usually more than once, so its time is paid on all work. A slower run is a defect of the project, fixed in this order. (2026-08-30, 2026-12-01)
+  1. Run independent jobs in parallel. Cache toolchains, browsers, and system packages instead of installing them on every run. Skip the jobs a change cannot affect, such as the tests on a change to documentation only.
+  2. Make the tests cheaper. Move each case to the cheapest layer that proves it, start an expensive fixture such as a server or a browser once per file rather than once per test, and remove setup a test does not need.
+  3. Shard the end-to-end suite only when the tests are already lean and it still does not fit, and say in the PR why they could not be made cheaper. Sharding before that spends more machines on slow tests and lets them keep growing.
 - **No coverage target unless the project declares one.** Business logic is not reclassified or left to higher layers to get around one. (2026-09)
 - **The gate runs the same commands locally and in CI.** It fails on a focused, skipped, or retried required test and on a missing report, and it checks that every scenario has a test. A custom lint rule has a fixture that passes and one that tries to get around it. (2026-09)
 - **Script names.** `test` runs unit tests and `test:e2e` runs end-to-end tests. No other test entry points. (2026-05-25)
