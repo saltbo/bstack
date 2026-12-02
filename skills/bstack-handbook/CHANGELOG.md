@@ -414,3 +414,17 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: No handbook said how a table is designed, so each zpan table followed the habit of the moment: seconds and milliseconds mixed in one table, folders referenced by path, foreign keys only on new tables, five ways to mark a delete, tenant ids copied into child tables, one config table per feature, and indexes nobody's query needed.
 - Expect: A new table is named for its entity in the one word the code and API use, with no vendor or protocol in the name, and has UUIDv7 ids, UTC millisecond times, created_at, updated_at, and deleted_at with soft delete, foreign keys to ids, a tenant id only on top-level resources, one source per fact, reused shared structures, and an index only for a named query.
 - Outcome: pending
+
+## testing@2 (2026-12-01)
+
+- Source: saltbo/bstack issue 49, the bonaysoft/airkino leader session 0562b706 of 2026-11; Saltbo, 2026-12-01, on sharding
+- Saw: CI ran 4.5 to 20 minutes per PR, with serial end-to-end specs, browsers and system packages installed on every run, and full end-to-end tests on a docs-only PR, and six PRs merged through it unnoticed, because the three-minute figure described CI instead of setting a budget.
+- Expect: A slow CI is fixed in order: parallel jobs, caches, and skipped jobs first, then cheaper tests, and sharding only once the tests are lean and the PR says why.
+- Outcome: pending
+
+## verification@8 (2026-12-01)
+
+- Source: saltbo/bstack issue 49, the bonaysoft/airkino leader session 0562b706 of 2026-11
+- Saw: Acceptance asked only whether CI was green, so nobody noticed it took 4.5 to 20 minutes per PR.
+- Expect: Workers report how long CI took, the leader compares it with the budget, and an overrun becomes a maintenance change ahead of the next feature without holding the PR.
+- Outcome: pending

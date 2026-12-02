@@ -50,7 +50,7 @@ STATE: READY | BLOCKED | PASS | ISSUES
 BRANCH / PR / HEAD: <branch>, <PR link or none>, <commit SHA>
 WHAT CHANGED: <one to three lines; for a verifier, what you exercised>
 CRITERIA: <each acceptance criterion, with its local evidence and its preview evidence; for a bug, the test's failing output before the fix and passing output after>
-GATE / CI: <the gate command and result; CI state on the head; the preview address>
+GATE / CI: <the gate command and result; CI state on the head and how long it took; the preview address>
 HANDBOOKS: <each handbook you followed, as id@version>
 DECISIONS: <choices the brief and handbooks did not settle, with the reason>
 FINDINGS: <verifier only: each with blocking, follow-up, or note>

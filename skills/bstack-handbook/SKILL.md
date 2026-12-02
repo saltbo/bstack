@@ -38,8 +38,8 @@ A task runs on one version from start to finish. A gap or a wrong entry is repor
 | [backend](lifecycle/backend.md) | 2 | worker | projects with a backend |
 | [frontend](lifecycle/frontend.md) | 2 | worker | projects with a web frontend |
 | [build](lifecycle/build.md) | 4 | worker | all |
-| [testing](lifecycle/testing.md) | 1 | worker | all |
-| [verification](lifecycle/verification.md) | 7 | leader, worker | all |
+| [testing](lifecycle/testing.md) | 2 | worker | all |
+| [verification](lifecycle/verification.md) | 8 | leader, worker | all |
 | [versioning](lifecycle/versioning.md) | 1 | leader, worker | all |
 | [deploy](lifecycle/deploy.md) | 2 | leader | services we run |
 | [release](lifecycle/release.md) | 1 | leader | artifacts others install |
