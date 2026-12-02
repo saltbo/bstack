@@ -365,7 +365,9 @@ def deploy(slug, branch, sha, production, source=None):
         checkout(slug, sha, code)
     env = ci_env()
     ok, log = True, []
-    for step in cfg.get("build", []) + [m.replace("{persist}", str(persist)) for m in cfg.get("migrate", [])]:
+    # Workers Builds installs from the commit's lockfile before it builds, so a dependency the change added is there.
+    install = ["pnpm install --frozen-lockfile"] if (code / "pnpm-lock.yaml").exists() else []
+    for step in install + cfg.get("build", []) + [m.replace("{persist}", str(persist)) for m in cfg.get("migrate", [])]:
         result = subprocess.run(["bash", "-eo", "pipefail", "-c", step], cwd=code, capture_output=True, text=True, env=env)
         log.append(f"$ {step}\n{result.stdout}{result.stderr}")
         if result.returncode != 0:
