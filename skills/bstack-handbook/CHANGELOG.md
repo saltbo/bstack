@@ -456,3 +456,10 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: An agent ran a command that took minutes or never finished, raised its time limit or waited on it in the background, and never checked whether it was making progress.
 - Expect: After a couple of minutes an agent reads a long command's output, keeps working while it progresses, and stops a command that has stalled and fixes the cause.
 - Outcome: pending
+
+## build@6 (2026-12-02)
+
+- Source: Saltbo, session of 2026-12-02: RTK and pipes such as grep hold a test run's output until it ends
+- Saw: build@5 judged a stall by output alone, and a healthy run through RTK's compression or a pipe into grep shows none until it ends, so it would look stuck.
+- Expect: An agent woken on a silent command checks the processes' CPU before calling it stuck, and lets a busy one run on.
+- Outcome: pending
