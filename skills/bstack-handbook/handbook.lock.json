@@ -32,8 +32,8 @@
     "hash": "c2d56a0af64c0fbb"
   },
   "design": {
-    "version": 3,
-    "hash": "4ce91eba44bef2c1"
+    "version": 4,
+    "hash": "6d67fa61751da47a"
   },
   "docker-service": {
     "version": 1,
