@@ -32,7 +32,7 @@ A task runs on one version from start to finish. A gap or a wrong entry is repor
 | --- | --- | --- | --- |
 | [project](lifecycle/project.md) | 6 | leader | all |
 | [planning](lifecycle/planning.md) | 4 | leader | all |
-| [design](lifecycle/design.md) | 3 | worker | all |
+| [design](lifecycle/design.md) | 4 | worker | all |
 | [openapi](lifecycle/openapi.md) | 3 | worker | projects with an HTTP API |
 | [database](lifecycle/database.md) | 1 | worker | projects with a database |
 | [backend](lifecycle/backend.md) | 2 | worker | projects with a backend |

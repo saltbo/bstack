@@ -463,3 +463,10 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: build@5 judged a stall by output alone, and a healthy run through RTK's compression or a pipe into grep shows none until it ends, so it would look stuck.
 - Expect: An agent woken on a silent command checks the processes' CPU before calling it stuck, and lets a busy one run on.
 - Outcome: pending
+
+## design@4 (2026-12-04)
+
+- Source: Saltbo, session of 2026-12-04
+- Saw: Agents wrote the product or project name into code, identifiers, packages, and file names across a repository, so renaming the product meant changing much of the code.
+- Expect: New code names its parts by role, such as app, server, or client, and the product name appears only in the few places a user or another system sees it.
+- Outcome: pending
