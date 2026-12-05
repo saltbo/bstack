@@ -470,3 +470,10 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: Agents wrote the product or project name into code, identifiers, packages, and file names across a repository, so renaming the product meant changing much of the code.
 - Expect: New code names its parts by role, such as app, server, or client, and the product name appears only in the few places a user or another system sees it.
 - Outcome: pending
+
+## project@7 (2026-12-05)
+
+- Source: Saltbo, session of 2026-12-05
+- Saw: Repositories had no pre-commit hook, so lint and vet errors were first found in CI, and agents working on an older repository did not add one.
+- Expect: Every repository an agent works on has a pre-commit hook running format, lint, and vet, and an agent adds one first when it is missing, in an old project too.
+- Outcome: pending
