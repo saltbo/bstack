@@ -1,0 +1,17 @@
+- id: verification/scenario-text-changed
+  level: warning
+  source: verification@10
+  message: The change rewrites or removes a scenario. Only the leader changes scenario text.
+  check: {engine: diff-guard, assert: scenarios}
+
+- id: verification/assertions-removed
+  level: warning
+  source: verification@10
+  message: The change leaves a test with fewer assertions than before. Say why in the report.
+  check: {engine: diff-guard, assert: assertions}
+
+- id: verification/waiver-added
+  level: info
+  source: verification@10
+  message: The change waives a rule.
+  check: {engine: diff-guard, assert: waivers}

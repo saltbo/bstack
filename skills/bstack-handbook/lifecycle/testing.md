@@ -1,6 +1,6 @@
 ---
 id: testing
-version: 2
+version: 3
 audience: worker
 applies: all
 ---
@@ -11,19 +11,19 @@ What tests a project has and how they are written. Who checks what, and when, is
 
 ## Decisions
 
-- **Each behavior is tested once, at the cheapest layer that can prove all of it.** The full set of cases lives at the layer that owns the rule. Higher layers prove the wiring and one representative outcome. (2026-08-08)
+- **Each behavior is tested once, at the cheapest layer that can prove all of it.** The full set of cases lives at the layer that owns the rule. Higher layers prove the wiring and one representative outcome. A scenario names its layer with a tag, such as `@api` or `@e2e`, and `spec/lint.yaml` maps each layer to where its tests live, with a budget for an expensive one. (2026-08-08, 2026-12-06) [rule: testing/scenario-one-layer] [rule: testing/proved-at-its-layer] [rule: testing/layer-budget]
 - **Unit tests go through a module's public contract**, with in-memory fakes that ship with the interface they stand in for. (2026-08-02)
 - **An integration test names one real boundary** and runs the production schema, codec, and middleware for it. Repository tests run on the production database engine with the real migrations. (2026-09)
 - **End-to-end tests enter through the product's real entry point and mock nothing inside the project.** Only dependencies outside the project may be faked. Each run has its own database, config, and ports, starts clean, and never shares state with the development environment. It uses a seeded test account. (2026-05-20, 2026-08-02)
-- **No retries, quarantine, fixed sleeps, or skips in required tests.** Fix the race or wait on observable state. Clocks, random values, and identifiers are injected. (2026-09)
-- **A scenario states behavior in product language**, with no tables, HTTP paths, selectors, or mocks. It is proved by ordinary tests that carry its id, and no separate BDD runner is required. A refactor leaves scenarios unchanged. (2026-07-06, 2026-09)
+- **No retries, quarantine, fixed sleeps, or skips in required tests.** Fix the race or wait on observable state. Clocks, random values, and identifiers are injected. (2026-09) [rule: testing/no-skip-or-focus] [rule: testing/no-skip-go] [rule: testing/no-fixed-sleep] [rule: testing/no-fixed-sleep-go] [rule: testing/no-retries]
+- **A scenario states behavior in product language**, with no tables, HTTP paths, selectors, or mocks. It carries one `@area/name` id tag of its own and is proved by ordinary tests that carry `[spec: area/name]`, and no separate BDD runner is required. A refactor leaves scenarios unchanged. (2026-07-06, 2026-09) [rule: testing/feature-parses] [rule: testing/scenario-has-one-id] [rule: testing/scenario-id-unique] [rule: testing/scenario-product-language] [rule: testing/scenario-no-tables] [rule: testing/scenario-proved] [rule: testing/spec-reference-known]
 - **While iterating, run only the tests for what changed**, frontend and backend separately. The full suite runs in CI. (2026-08-05, 2026-08-30)
 - **CI finishes within three minutes of a push.** Every PR waits on it, usually more than once, so its time is paid on all work. A slower run is a defect of the project, fixed in this order. (2026-08-30, 2026-12-01)
   1. Run independent jobs in parallel. Cache toolchains, browsers, and system packages instead of installing them on every run. Skip the jobs a change cannot affect, such as the tests on a change to documentation only.
   2. Make the tests cheaper. Move each case to the cheapest layer that proves it, start an expensive fixture such as a server or a browser once per file rather than once per test, and remove setup a test does not need.
   3. Shard the end-to-end suite only when the tests are already lean and it still does not fit, and say in the PR why they could not be made cheaper. Sharding before that spends more machines on slow tests and lets them keep growing.
-- **No coverage target unless the project declares one.** Business logic is not reclassified or left to higher layers to get around one. (2026-09)
-- **The gate runs the same commands locally and in CI.** It fails on a focused, skipped, or retried required test and on a missing report, and it checks that every scenario has a test. A custom lint rule has a fixture that passes and one that tries to get around it. (2026-09)
-- **Script names.** `test` runs unit tests and `test:e2e` runs end-to-end tests. No other test entry points. (2026-05-25)
+- **No coverage target unless the project declares one.** Business logic is not reclassified or left to higher layers to get around one. A declared target is a waiver of the rule, with the target as its reason. (2026-09) [rule: testing/no-coverage-target]
+- **The gate runs the same commands locally and in CI**, `bstack-lint` among them, on the change since trunk: `uvx --from "git+https://github.com/saltbo/bstack@<commit>#subdirectory=lint" bstack-lint --base origin/main`. It checks the rule packs and `spec/rules/`, so a project writes no lint script of its own for what they cover, and a check they lack is added as a rule in `spec/rules/`, or in a pack when it holds across projects. A rule has a fixture that passes and one that tries to get around it. The gate also fails on a missing test report. (2026-09, 2026-12-06) [rule: testing/gate-runs-bstack-lint]
+- **Script names.** `test` runs unit tests and `test:e2e` runs end-to-end tests. No other test entry points. (2026-05-25) [rule: testing/script-names]
 - **A failed end-to-end run keeps its evidence**, such as the trace, screenshots, and boundary logs, before cleanup. PR screenshots are not stored in the repository. (2026-07-05, 2026-09)
 - **One end-to-end suite serves every environment.** The target and identity are injected. The subset that may run against production is picked by an explicit tag and never resets, seeds, or changes business data. (2026-06-07, 2026-09-03)

@@ -1,0 +1,20 @@
+backend/import-lint:
+  pass: {.dependency-cruiser.cjs: "module.exports = {}\n"}
+  bypass:
+    - {docs/layers.md: "domain -> nothing"}
+
+backend/no-di-framework:
+  pass: {package.json: "{\"dependencies\": {\"hono\": \"4\"}}\n"}
+  bypass:
+    - {package.json: "{\"dependencies\": {\"tsyringe\": \"4\"}}\n"}
+    - {apps/api/package.json: "{\"dependencies\": {\"@nestjs/core\": \"10\"}}\n"}
+
+backend/use-case-owns-something:
+  pass: {server/http/a.ts: "x"}
+  bypass:
+    - {server/modules/notes/usecases/get.ts: "export const get = (repo, id) => repo.get(id)\n"}
+
+backend/port-at-real-boundary:
+  pass: {server/modules/notes/domain/a.ts: "x"}
+  bypass:
+    - {server/modules/notes/ports.ts: "export interface Clock { now(): Date }\n"}

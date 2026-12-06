@@ -477,3 +477,45 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: Repositories had no pre-commit hook, so lint and vet errors were first found in CI, and agents working on an older repository did not add one.
 - Expect: Every repository an agent works on has a pre-commit hook running format, lint, and vet, and an agent adds one first when it is missing, in an old project too.
 - Outcome: pending
+
+## project@8 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
+- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
+- Outcome: pending
+
+## testing@3 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
+- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
+- Outcome: pending
+
+## build@7 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
+- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
+- Outcome: pending
+
+## frontend@3 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
+- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
+- Outcome: pending
+
+## backend@3 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
+- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
+- Outcome: pending
+
+## verification@10 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
+- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
+- Outcome: pending

@@ -1,0 +1,33 @@
+frontend/layout:
+  pass: {src/features/notes/list.tsx: "x", src/shared/ui/button.tsx: "x"}
+  bypass:
+    - {src/components/button.tsx: "x"}
+    - {src/hooks/use-notes.ts: "x"}
+
+frontend/no-raw-html:
+  pass: {src/a.ts: "el.textContent = value\n"}
+  bypass:
+    - {src/a.ts: "el.innerHTML = value\n"}
+    - {src/a.js: "eval(code)\n"}
+    - {src/a.ts: "const f = new Function('a', body)\n"}
+
+frontend/no-dangerous-html-prop:
+  pass: {src/a.tsx: "export const A = ({ html }) => <div>{html}</div>\n"}
+  bypass:
+    - {src/a.tsx: "export const A = ({ html }) => <div dangerouslySetInnerHTML={{ __html: html }} />\n"}
+
+frontend/no-token-in-browser-storage:
+  pass: {src/a.ts: "localStorage.setItem('theme', 'dark')\n"}
+  bypass:
+    - {src/a.ts: "localStorage.setItem('accessToken', token)\n"}
+    - {src/a.ts: "window.sessionStorage.setItem(SESSION_KEY, s)\n"}
+
+frontend/config-from-endpoint:
+  pass: {src/a.ts: "const dev = import.meta.env.DEV\n"}
+  bypass:
+    - {src/a.ts: "const api = import.meta.env.VITE_API_URL\n"}
+
+frontend/navigation-state-in-url:
+  pass: {src/a.ts: "x"}
+  bypass:
+    - {src/routes/notes.tsx: "export const A = () => null\n"}

@@ -8,12 +8,12 @@
     "hash": "4195fc31bcac336e"
   },
   "backend": {
-    "version": 2,
-    "hash": "c7e91321303ba6f2"
+    "version": 3,
+    "hash": "f3b1a033bed5d746"
   },
   "build": {
-    "version": 6,
-    "hash": "fef559f031513b7a"
+    "version": 7,
+    "hash": "f66b73055d281d67"
   },
   "cf-workers": {
     "version": 4,
@@ -44,8 +44,8 @@
     "hash": "6e67b3fbd9149a02"
   },
   "frontend": {
-    "version": 2,
-    "hash": "2deb70086052456c"
+    "version": 3,
+    "hash": "b8dbc8a0ae14614d"
   },
   "go-cli": {
     "version": 1,
@@ -68,8 +68,8 @@
     "hash": "1e8bd14f1c36ca38"
   },
   "project": {
-    "version": 7,
-    "hash": "4e9068a6f014109f"
+    "version": 8,
+    "hash": "023e1c5c2dc9437d"
   },
   "pull-requests": {
     "version": 4,
@@ -92,12 +92,12 @@
     "hash": "1a332d49e4ca8985"
   },
   "testing": {
-    "version": 2,
-    "hash": "6d37a488087cffa1"
+    "version": 3,
+    "hash": "d1586030c9589372"
   },
   "verification": {
-    "version": 9,
-    "hash": "b87af0a5b0620f8e"
+    "version": 10,
+    "hash": "3e15fdbf6045ce84"
   },
   "versioning": {
     "version": 1,

@@ -1,0 +1,62 @@
+- id: frontend/layout
+  level: error
+  source: frontend@3
+  message: The frontend is laid out as src/app, src/routes, src/features, and src/shared.
+  check: {engine: exists, forbid: [src/components, src/hooks, src/services, src/stores]}
+
+- id: frontend/no-raw-html
+  level: error
+  source: frontend@3
+  message: Raw HTML or evaluated code reaches the page.
+  scope: {include: ["src/**"]}
+  check:
+    engine: ast-grep
+    languages: [typescript, tsx, javascript]
+    rule:
+      any:
+        - {pattern: "$E.innerHTML = $V"}
+        - {pattern: "$E.outerHTML = $V"}
+        - {pattern: "eval($$$)"}
+        - {pattern: "new Function($$$)"}
+
+- id: frontend/no-dangerous-html-prop
+  level: error
+  source: frontend@3
+  message: dangerouslySetInnerHTML puts raw HTML on the page.
+  scope: {include: ["src/**"]}
+  check:
+    engine: ast-grep
+    languages: [tsx]
+    rule: {kind: property_identifier, regex: "^dangerouslySetInnerHTML$", inside: {kind: jsx_attribute}}
+
+- id: frontend/no-token-in-browser-storage
+  level: error
+  source: frontend@3
+  message: A token or session is written to browser storage.
+  scope: {include: ["src/**"]}
+  check:
+    engine: ast-grep
+    languages: [typescript, tsx, javascript]
+    rule: {pattern: "$S.setItem($K, $$$)"}
+    constraints:
+      S: {regex: "(local|session)Storage$"}
+      K: {regex: "(?i)token|jwt|session|credential"}
+
+- id: frontend/config-from-endpoint
+  level: error
+  source: frontend@3
+  message: The frontend reads build-time configuration. It loads its configuration from one endpoint.
+  scope: {include: ["src/**"]}
+  check:
+    engine: ast-grep
+    languages: [typescript, tsx, javascript]
+    rule: {pattern: "import.meta.env.$NAME"}
+    constraints:
+      NAME: {regex: "^VITE_"}
+
+- id: frontend/navigation-state-in-url
+  level: warning
+  source: frontend@3
+  message: Does state a user would share or reload, such as a filter, a tab, or a selection, live in the URL?
+  scope: {include: ["src/**/*.tsx"], exclude: [$tests]}
+  check: {engine: judge}

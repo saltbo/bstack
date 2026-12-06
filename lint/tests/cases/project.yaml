@@ -1,0 +1,63 @@
+project/spec-folder:
+  pass:
+    spec/README.md: "# Notes\n"
+    spec/features/notes.feature: "Feature: Notes\n"
+  bypass:
+    - {spec/README.md: "# Notes\n"}
+    - {spec/features/notes.feature: "Feature: Notes\n", README.md: "x"}
+    - {spec/README.md: "x", spec/notes.feature: "Feature: Notes\n"}
+
+project/adr-folder:
+  pass: {docs/adr/0001-start.md: "x"}
+  bypass:
+    - {docs/decisions/0001-start.md: "x"}
+
+project/ui-records:
+  pass: {src/app.tsx: "x", UX.md: "x", DESIGN.md: "x"}
+  bypass:
+    - {src/app.tsx: "x", UX.md: "x"}
+    - {src/app.tsx: "x", docs/UX.md: "x", docs/DESIGN.md: "x"}
+
+project/pre-commit-hook:
+  pass: {.husky/pre-commit: "pnpm lint-staged\n"}
+  bypass:
+    - {.husky/commit-msg: "x"}
+
+project/nothing-personal:
+  pass: {scripts/dev.sh: "cd \"$HOME/app\"\n"}
+  bypass:
+    - {scripts/dev.sh: "cd /Users/alice/app\n"}
+    - {vite.config.ts: "root: '/home/bob/work/app/'\n"}
+
+project/adr-numbering:
+  pass: {docs/adr/0001-start.md: "x", docs/adr/0002-next.md: "x", docs/adr/README.md: "x"}
+  bypass:
+    - {docs/adr/0001-start.md: "x", docs/adr/0001-other.md: "x"}
+    - {docs/adr/start.md: "x"}
+
+project/adr-sections:
+  pass:
+    docs/adr/0001-start.md: "# ADR 0001: Start\n\n- Status: accepted\n\n## Context\n\nx\n\n## Decision\n\n1. y\n\n## Consequences\n\nz\n"
+  bypass:
+    - {docs/adr/0001-start.md: "# ADR 0001\n\n- Status: accepted\n\n## Context\n\nx\n\n## Decision\n\n1. y\n"}
+    - {docs/adr/0001-start.md: "# ADR 0001\n\n- Status: maybe\n\n## Context\n\n## Decision\n\n## Consequences\n"}
+
+project/adr-cites-rule:
+  pass:
+    spec/rules/app.yaml: "- {id: app/session-only, level: error, source: 'adr:0001', message: m, check: {engine: grep, pattern: Authorization}}\n"
+    docs/adr/0001-start.md: "- Status: accepted\n\n## Decision\n\n1. **The API reads sessions only.** [rule: app/session-only]\n   No header is read.\n\n## Consequences\n\n- Agents are refused.\n"
+    docs/adr/0002-old.md: "- Status: superseded\n\n## Decision\n\n1. Tokens.\n"
+  bypass:
+    - docs/adr/0001-start.md: "- Status: partly superseded by ADR 0002\n\n## Decision\n\n1. **Sessions only.**\n"
+    - docs/adr/0001-start.md: "- Status: accepted\n\n## Decision\n\n1. **The API reads sessions only.**\n"
+    - docs/adr/0001-start.md: "- Status: accepted\n\n## Decision\n\n1. **The API reads sessions only.** [rule: app/invented]\n"
+
+project/adr-holds-only-decisions:
+  pass:
+    docs/adr/0001-start.md: "## Decision\n\n1. When a node joins, it proves its key.\n\n```ts\nconst x = 1\n```\n"
+  bypass:
+    - {docs/adr/0001-start.md: "## Decision\n\nGiven a member\nWhen they sign in\nThen they see notes\n"}
+    - {docs/adr/0001-start.md: "## Decision\n\n1. Add `POST /api/notes` for creating notes.\n"}
+    - {docs/adr/0001-start.md: "## Consequences\n\n- [ ] migrate the table\n"}
+    - {docs/adr/0001-start.md: "## Decision\n\nCREATE TABLE notes (id text);\n"}
+    - {docs/adr/0001-start.md: "## Decision\n\n```sql\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n```\n"}

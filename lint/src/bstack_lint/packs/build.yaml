@@ -1,0 +1,22 @@
+- id: build/no-prose-comments
+  level: error
+  source: build@7
+  message: Prose in a comment. Move behavior to spec/features and constraints to spec/rules, say it through a name, or delete it.
+  fix: "Keep only a directive, [spec: id] or [rule: id], workaround: <issue URL>, or a licence header."
+  check: {engine: comments}
+
+- id: build/no-debugger
+  level: error
+  source: build@7
+  message: A debugging statement is left in.
+  check:
+    engine: ast-grep
+    languages: [typescript, tsx, javascript]
+    rule: {kind: debugger_statement}
+
+- id: build/no-fallbacks
+  level: warning
+  source: build@7
+  message: Does the change hide a failure behind a default, a retry, or a second path, instead of fixing its cause?
+  scope: {include: ["**/*.{ts,tsx,js,go,py}"], exclude: [$tests]}
+  check: {engine: judge}

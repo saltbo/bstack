@@ -1,0 +1,29 @@
+- id: backend/import-lint
+  level: error
+  source: backend@3
+  message: Layer boundaries are enforced by an import lint.
+  check:
+    engine: exists
+    require:
+      - ["**/.dependency-cruiser.{js,cjs,mjs,json}", "**/eslint.config.*", "**/.go-arch-lint.yml"]
+
+- id: backend/no-di-framework
+  level: error
+  source: backend@3
+  message: A dependency-injection framework is used where dependencies are wired by hand.
+  scope: {include: ["**/package.json"]}
+  check: {engine: grep, pattern: "\"(inversify|tsyringe|awilix|typedi|@nestjs/core)\"\\s*:"}
+
+- id: backend/use-case-owns-something
+  level: warning
+  source: backend@3
+  message: Does each use case own a rule, a state change, a transaction, or orchestration, rather than forward its arguments?
+  scope: {include: ["**/usecases/**", "**/use-cases/**"], exclude: [$tests]}
+  check: {engine: judge}
+
+- id: backend/port-at-real-boundary
+  level: warning
+  source: backend@3
+  message: Is every new interface a port at a real boundary, owned by the module that uses it, with its fake?
+  scope: {include: ["**/ports.ts", "**/ports/**", "**/*port*.go"], exclude: [$tests]}
+  check: {engine: judge}
