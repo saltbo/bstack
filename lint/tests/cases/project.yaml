@@ -24,10 +24,10 @@ project/pre-commit-hook:
     - {.husky/commit-msg: "x"}
 
 project/nothing-personal:
-  pass: {scripts/dev.sh: "cd \"$HOME/app\"\n"}
+  pass: {scripts/dev.sh: "cd \"$HOME/app\"\n", Dockerfile: "RUN mkdir -p /home/app/.config\n", src/url.test.ts: "parse('file:///Users/alice/proj')\n"}
   bypass:
     - {scripts/dev.sh: "cd /Users/alice/app\n"}
-    - {vite.config.ts: "root: '/home/bob/work/app/'\n"}
+    - {AGENTS.md: "Shell commands follow /Users/bob/.codex/RTK.md.\n"}
 
 project/adr-numbering:
   pass: {docs/adr/0001-start.md: "x", docs/adr/0002-next.md: "x", docs/adr/README.md: "x"}

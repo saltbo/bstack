@@ -9,9 +9,10 @@ HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
 
 
 class Repo:
-    def __init__(self, root: Path, ignore: list):
+    def __init__(self, root: Path, ignore: list, untracked: bool = True):
         self.root = root
         self.ignore = ignore
+        self.untracked = untracked
 
     def git(self, *args, check=True) -> str:
         result = subprocess.run(["git", *args], cwd=self.root, capture_output=True, text=True)
@@ -28,7 +29,7 @@ class Repo:
     @cached_property
     def files(self) -> list[str]:
         if self.is_git:
-            out = self.git("ls-files", "--cached", "--others", "--exclude-standard", "-z")
+            out = self.git("ls-files", "--cached", *(["--others", "--exclude-standard"] if self.untracked else []), "-z")
             paths = [p for p in out.split("\0") if p and (self.root / p).is_file()]
         else:
             paths = [p.relative_to(self.root).as_posix() for p in self.root.rglob("*")
@@ -78,3 +79,19 @@ class Repo:
     def added_text(self, base: str, path: str) -> list[str]:
         out = self.git("diff", "--unified=0", "--no-renames", "--no-color", base, "--", path)
         return [l[1:] for l in out.splitlines() if l.startswith("+") and not l.startswith("+++")]
+
+
+class BaseRepo(Repo):
+    """The repository as it was at a ref, read through git, for engines that compare before and after."""
+
+    def __init__(self, root: Path, ignore: list, ref: str):
+        super().__init__(root, ignore)
+        self.ref = ref
+
+    @cached_property
+    def files(self) -> list[str]:
+        out = self.git("ls-tree", "-r", "--name-only", "-z", self.ref)
+        return sorted(p for p in out.split("\0") if p and not match(p, self.ignore))
+
+    def read(self, path: str) -> str:
+        return self.show(self.ref, path) or ""

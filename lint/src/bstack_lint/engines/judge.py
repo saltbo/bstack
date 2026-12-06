@@ -12,4 +12,5 @@ def run(rule, ctx):
     shown = ", ".join(files[:8]) + (f" and {len(files) - 8} more" if len(files) > 8 else "")
     finding = ctx.finding(rule, f"{rule.message} Judge it in: {shown}")
     finding.status = "review"
+    finding.files = files
     yield finding

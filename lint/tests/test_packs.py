@@ -48,7 +48,7 @@ def run(rule_id, case, config):
 def cases():
     out = {}
     for path in sorted(CASES.glob("*.yaml")):
-        out.update(yaml.safe_load(path.read_text()))
+        out.update({k: v for k, v in yaml.safe_load(path.read_text()).items() if not k.startswith("x-")})
     return out
 
 

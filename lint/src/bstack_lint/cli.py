@@ -1,11 +1,12 @@
 import argparse
+import json
 import sys
 from pathlib import Path
 
 from . import report
 from .config import load_pack, pack_names
 from .model import ConfigError
-from .runner import lint
+from .runner import affected_tests, lint
 
 
 def main(argv=None) -> int:
@@ -16,9 +17,13 @@ def main(argv=None) -> int:
     parser.add_argument("--base", help="git ref to compare with, such as origin/main or a commit")
     parser.add_argument("--all", action="store_true", help="check the whole repository, not only the change")
     parser.add_argument("--config", help="configuration file to use instead of spec/lint.yaml")
+    parser.add_argument("--judge", action="store_true",
+                        help="answer the items to judge with the model named by BSTACK_LINT_MODEL_URL and BSTACK_LINT_MODEL")
     parser.add_argument("--rule", action="append", help="run only this rule (repeatable)")
     parser.add_argument("--format", choices=["text", "json"], default="text")
     parser.add_argument("--output", help="also write the JSON report to this file")
+    parser.add_argument("--affected", action="store_true",
+                        help="print the test files the change can affect, one per line, or `all`")
     parser.add_argument("--list-rules", action="store_true", help="print the rules of every pack and exit")
     args = parser.parse_args(argv)
     try:
@@ -27,8 +32,16 @@ def main(argv=None) -> int:
                 for rule in load_pack(name):
                     print(f"{rule.id:45} {rule.level:8} {rule.engine:10} {rule.source}")
             return 0
+        if args.affected:
+            out = affected_tests(Path(args.root), base=args.base,
+                                 config_path=Path(args.config) if args.config else None)
+            if args.format == "json":
+                print(json.dumps(out, indent=2))
+            else:
+                print("all" if out["all"] else "\n".join(out["tests"]))
+            return 0
         result = lint(Path(args.root), base=args.base, everything=args.all, only=args.rule,
-                      config_path=Path(args.config) if args.config else None)
+                      config_path=Path(args.config) if args.config else None, judge=args.judge)
     except (ConfigError, RuntimeError) as error:
         print(f"bstack-lint: {error}", file=sys.stderr)
         return 2

@@ -36,6 +36,7 @@ class Finding:
     fix: str = ""
     status: str = "open"
     reason: str = ""
+    files: list = field(default_factory=list)
 
     def to_dict(self) -> dict:
-        return {k: v for k, v in self.__dict__.items() if v not in (None, "")}
+        return {k: v for k, v in self.__dict__.items() if v not in (None, "", [])}

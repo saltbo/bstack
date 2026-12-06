@@ -1,0 +1,191 @@
+x-config: &config {openapi: openapi.yaml, openapi_prefix: [api]}
+x-good: &good |
+  openapi: 3.1.0
+  security: [{session: []}]
+  paths:
+    /api/notes:
+      get:
+        operationId: listNotes
+        parameters: [{name: orderBy, in: query}, {name: pageSize, in: query}]
+        responses:
+          "200":
+            headers: {Request-Id: {}}
+            content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Note"}}, pagination: {type: object, properties: {nextCursor: {type: string}}}}}}}
+          "401":
+            headers: {Request-Id: {}, WWW-Authenticate: {}}
+            content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}
+      post:
+        operationId: createNote
+        responses:
+          "201":
+            headers: {Request-Id: {}, Location: {}}
+            content: {application/json: {schema: {$ref: "#/components/schemas/Note"}}}
+          "422":
+            headers: {Request-Id: {}}
+            content: {application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}}
+    /api/notes/{noteId}:
+      parameters: [{name: noteId, in: path}]
+      get:
+        operationId: getNote
+        responses:
+          "200": {headers: {Request-Id: {}, ETag: {}}, content: {application/json: {schema: {$ref: "#/components/schemas/Note"}}}}
+      patch:
+        operationId: updateNote
+        parameters: [{name: If-Match, in: header}]
+        requestBody: {content: {application/merge-patch+json: {schema: {$ref: "#/components/schemas/Note"}}}}
+        responses:
+          "200": {headers: {Request-Id: {}, ETag: {}}, content: {application/json: {schema: {$ref: "#/components/schemas/Note"}}}}
+      delete:
+        operationId: deleteNote
+        parameters: [{name: If-Match, in: header}]
+        responses:
+          "204": {headers: {Request-Id: {}}}
+    /api/notes/{noteId}/cancellation:
+      put:
+        operationId: replaceNoteCancellation
+        responses:
+          "200": {headers: {Request-Id: {}}}
+    /api/account:
+      get:
+        operationId: getAccount
+        responses:
+          "200": {headers: {Request-Id: {}}}
+  components:
+    schemas:
+      Note: {type: object, properties: {id: {type: string}, title: {type: string}, createdAt: {type: string}}}
+      Problem: {type: object, properties: {type: {type: string}, title: {type: string}, status: {type: integer}, detail: {type: string}, instance: {type: string}}}
+
+openapi/segments:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {/api/noteBooks: {get: {}}}\n"}
+    - {openapi.yaml: "paths: {'/api/notes/{note_id}': {get: {}}}\n"}
+
+openapi/plural-collections:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {'/api/note/{noteId}': {get: {}}}\n"}
+
+openapi/query-names:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {/api/notes: {get: {parameters: [{name: page_size, in: query}]}}}\n"}
+    - {openapi.yaml: "paths: {/api/notes: {post: {parameters: [{name: action, in: query}]}}}\n"}
+
+openapi/property-names:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - openapi.yaml: "paths: {/api/notes: {get: {responses: {'200': {content: {application/json: {schema: {$ref: '#/components/schemas/N'}}}}}}}}\ncomponents: {schemas: {N: {properties: {created_at: {type: string}}}}}\n"
+
+openapi/canonical-uri:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {/api/admin/users: {get: {}}}\n"}
+    - {openapi.yaml: "paths: {/api/me: {get: {}}}\n"}
+
+openapi/no-verbs:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {'/api/notes/{noteId}/publish': {post: {}}}\n"}
+
+openapi/create:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {/api/notes: {post: {responses: {'200': {}}}}}\n"}
+    - {openapi.yaml: "paths: {/api/notes: {post: {responses: {'201': {}}}}}\n"}
+
+openapi/delete:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {'/api/notes/{noteId}': {delete: {responses: {'200': {}}}}}\n"}
+    - {openapi.yaml: "paths: {'/api/notes/{noteId}': {delete: {responses: {'204': {}, '200': {}}}}}\n"}
+
+openapi/merge-patch:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {'/api/notes/{noteId}': {patch: {requestBody: {content: {application/json: {}}}}}}\n"}
+
+openapi/unauthorized-challenge:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {/api/notes: {get: {responses: {'401': {}}}}}\n"}
+
+openapi/problem-json:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {/api/notes: {get: {responses: {'404': {content: {application/json: {}}}}}}}\n"}
+    - {openapi.yaml: "paths: {/api/notes: {get: {responses: {default: {content: {text/plain: {}}}}}}}\n"}
+
+openapi/problem-no-code:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - openapi.yaml: "paths: {/api/notes: {get: {responses: {'409': {content: {application/problem+json: {schema: {$ref: '#/components/schemas/P'}}}}}}}}\ncomponents: {schemas: {P: {allOf: [{properties: {code: {type: string}}}]}}}\n"
+
+openapi/collection-envelope:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {/api/notes: {get: {responses: {'200': {content: {application/json: {schema: {type: array}}}}}}}}\n"}
+    - {openapi.yaml: "paths: {/api/notes: {get: {responses: {'200': {content: {application/json: {schema: {properties: {items: {type: array}}}}}}}}}}\n"}
+
+openapi/order-by:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {/api/notes: {get: {parameters: [{name: sort, in: query}]}}}\n"}
+
+openapi/preconditions:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {'/api/notes/{noteId}': {get: {responses: {'200': {headers: {ETag: {}}}}}, put: {}}}\n"}
+    - {openapi.yaml: "paths: {'/api/notes/{noteId}': {get: {responses: {'200': {}}}, patch: {parameters: [{name: If-Match, in: header}]}}}\n"}
+
+openapi/no-version-in-uri:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {/api/v2/notes: {get: {}}}\n"}
+
+openapi/no-generic-operations:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {'/api/operations/{operationId}': {get: {}}}\n"}
+
+openapi/security:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {/api/notes: {get: {}}}\n"}
+
+openapi/operation-id:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {/api/notes: {get: {operationId: fetchNotes}}}\n"}
+    - {openapi.yaml: "paths: {/api/notes: {get: {operationId: listNotes}}, /api/all-notes: {get: {operationId: listNotes}}}\n"}
+    - {openapi.yaml: "paths: {/api/notes: {get: {}}}\n"}
+
+openapi/request-id:
+  config: *config
+  pass: {openapi.yaml: *good}
+  bypass:
+    - {openapi.yaml: "paths: {/api/notes: {get: {responses: {'200': {headers: {ETag: {}}}}}}}\n"}
+
+openapi/nest-only-dependents:
+  pass: {README.md: x}
+  bypass:
+    - {server/http/notes.ts: "export const routes = 1\n"}

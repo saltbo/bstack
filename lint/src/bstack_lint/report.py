@@ -39,7 +39,7 @@ def as_text(result) -> str:
         lines.append("")
         lines.append("For a reader to judge (each one is fixed, or answered in the report):")
         for f in review:
-            lines.append(f"  ? {f.rule}  ← {f.source}")
+            lines.append(f"  ? {f.rule}  ← {f.source}" + (f"  ({f.reason})" if f.reason else ""))
             lines += ["    " + m for m in f.message.splitlines()]
     s = summary(result)
     scope = f"changes since {result['base'][:12]}" if result["mode"] == "changed" else "whole repository"

@@ -59,6 +59,14 @@ class RunnerTests(unittest.TestCase):
             code, report, _ = repo.lint("--all", "--rule", "build/no-prose-comments")
             self.assertEqual([1, 3], [f["line"] for f in report["findings"]])
 
+    def test_a_whole_repository_check_reads_only_committed_files(self):
+        with Repository() as repo:
+            repo.write({"spec/lint.yaml": CONFIG, "src/a.ts": "export const a = 1\n"})
+            repo.commit()
+            repo.write({".agent/scratch.ts": "// a note an agent left\n"})
+            _, report, _ = repo.lint("--all", "--rule", "build/no-prose-comments")
+            self.assertEqual([], report["findings"])
+
     def test_untracked_files_count_as_changed(self):
         with Repository() as repo:
             repo.write({"spec/lint.yaml": CONFIG, "README.md": "x"})
@@ -71,6 +79,7 @@ class RunnerTests(unittest.TestCase):
         with Repository() as repo:
             repo.write({"spec/lint.yaml": CONFIG + "waivers:\n  - {rule: build/no-prose-comments, paths: [legacy/**], reason: being moved to spec}\n",
                         "legacy/a.ts": "// old\n", "src/a.ts": "// new\n"})
+            repo.commit()
             code, report, _ = repo.lint("--all", "--rule", "build/no-prose-comments")
             statuses = {f["path"]: f["status"] for f in report["findings"]}
             self.assertEqual({"legacy/a.ts": "waived", "src/a.ts": "open"}, statuses)
@@ -83,6 +92,7 @@ class RunnerTests(unittest.TestCase):
     def test_warnings_and_review_items_do_not_fail_the_run(self):
         with Repository() as repo:
             repo.write({"spec/lint.yaml": CONFIG, "src/a.ts": "export const a = 1\n"})
+            repo.commit()
             code, report, _ = repo.lint("--all", "--rule", "build/no-fallbacks")
             self.assertEqual(0, code)
             self.assertEqual("review", report["findings"][0]["status"])
@@ -94,6 +104,7 @@ class RunnerTests(unittest.TestCase):
                         "spec/rules/app.yaml": "- {id: app/no-auth-header, level: error, source: 'adr:0013', message: m, "
                                                "scope: {include: ['server/**']}, check: {engine: grep, pattern: Authorization}}\n",
                         "server/a.ts": "req.header('Authorization')\n", "src/a.ts": "Authorization\n"})
+            repo.commit()
             code, report, _ = repo.lint("--all")
             self.assertEqual((1, ["server/a.ts"]), (code, [f["path"] for f in report["findings"]]))
 
@@ -104,6 +115,7 @@ class RunnerTests(unittest.TestCase):
     def test_the_text_report_names_rule_source_and_place(self):
         with Repository() as repo:
             repo.write({"spec/lint.yaml": CONFIG, "src/a.ts": "// note\n"})
+            repo.commit()
             out = io.StringIO()
             with redirect_stdout(out):
                 main([str(repo.root), "--all", "--rule", "build/no-prose-comments"])

@@ -7,6 +7,7 @@ dependencies = [
   "ast-grep-py>=0.39",
   "gherkin-official>=29",
   "pyyaml>=6",
+  "sqlglot>=25",
 ]
 
 [project.scripts]

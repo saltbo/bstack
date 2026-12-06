@@ -4,9 +4,9 @@
 
 - **error**: a decision that a check can hold, broken. The run fails until it is fixed or waived.
 - **warning**: a default, or a check that can misfire. It is fixed or waived with a reason.
-- **to judge**: a decision only a reader can hold, such as whether a use case owns something. It names the files the change touched, and the worker answers it in its report. A judgment never fails the run.
+- **to judge**: a decision only a reader can hold, such as whether a use case owns something. It names the files the change touched. With `--judge`, a model answers it; otherwise the worker answers it in its report. A judgment never fails the run.
 
-By default it checks only the change since the merge base with the default branch: a line finding counts only on a line the change added or modified, and a file finding only on a file it touched. A repository can adopt it while older code still breaks a rule, and nothing new breaks it again.
+By default it checks only the change since the merge base with the default branch: a line finding counts only on a line the change added or modified, and a file finding only on a file it touched. The API contract, the schema, and the Workers config are checked whole at the change and at its base, and only the findings the change adds count. A repository can adopt it while older code still breaks a rule, and nothing new breaks it again.
 
 ## Run
 
@@ -21,6 +21,8 @@ uvx --from "git+https://github.com/saltbo/bstack@<commit>#subdirectory=lint" bst
 | `--rule <id>` | Run one rule. Repeatable |
 | `--format json`, `--output <file>` | The report as JSON, on standard output or also in a file |
 | `--config <file>` | Use another configuration than `spec/lint.yaml`, to try the checker on a repository before adopting it |
+| `--judge` | Answer the items to judge with a model, through an OpenAI-compatible chat completions endpoint named by `BSTACK_LINT_MODEL_URL`, with the model in `BSTACK_LINT_MODEL` and an optional key in `BSTACK_LINT_MODEL_KEY`. A verdict that the rule fails becomes warnings where the model points |
+| `--affected` | Print, instead of a report, the test files the change can affect, one per line: tests that import a changed file directly or through others, and tests that prove a changed scenario. It prints `all` when the change touches something every test depends on, such as a lockfile, a dependency in `package.json`, or a test configuration. A change to scripts in `package.json` or to type declarations alone does not count, since neither changes what a test does at run time |
 | `--list-rules` | Every pack rule with its level, engine, and source |
 
 It exits 0 when no error is left, 1 when one is, and 2 when a rule or the configuration cannot be used.
@@ -37,6 +39,9 @@ layers:
   e2e: ["e2e/**"]
 budget: {e2e: 20}
 public: ["pkg/**"]
+openapi: docs/openapi.json
+openapi_prefix: [api]
+schema: {dialect: sqlite, ignore: [user, session, account, verification]}
 waivers:
   - rule: testing/no-coverage-target
     reason: the project declares 80% line coverage for server/
@@ -45,7 +50,7 @@ waivers:
     reason: comments move to spec/ module by module, issue 41
 ```
 
-Every key is optional. Without the file, the `project`, `testing`, `build`, and `verification` packs run, scenarios are read from `spec/features`, tests are found by their usual file names, and no layers are set. `layers` maps each layer tag that scenarios carry to where its tests live. `public` lists the paths of a package published for others, whose exported API may keep its doc comments. A waiver without `paths` covers the whole rule, and every waiver has a reason.
+Every key is optional. Without the file, the `project`, `testing`, `build`, and `verification` packs run, scenarios are read from `spec/features`, tests are found by their usual file names, and no layers are set. `layers` maps each layer tag that scenarios carry to where its tests live. `public` lists the paths of a package published for others, whose exported API may keep its doc comments. `openapi` names the committed OpenAPI document, or `{run: <command>}` that prints it, and `openapi_prefix` the leading segments that are a mount point rather than a resource. `schema` gives the `migrations` globs when they are not in `migrations/` or `drizzle/`, the `dialect`, and the tables a library owns. `wrangler` names the Workers config when it is not `wrangler.toml`, `.json`, or `.jsonc` at the root. A waiver without `paths` covers the whole rule, and every waiver has a reason.
 
 ## Rules
 
@@ -74,6 +79,9 @@ A project rule's `source` names the ADR that cites it. `scope` takes globs and t
 | `feature` | `assert: parses`, `one-id`, `unique-id`, `product-language`, or `no-tables` on `.feature` files |
 | `adr` | `assert: numbering`, `sections`, `cites-rule`, or `only-decisions` on `docs/adr/` |
 | `diff-guard` | `assert: scenarios`, `assertions`, or `waivers`: what the change takes away from the bar. It needs a base |
+| `openapi` | The contract: path segments, names, status codes, problems, envelopes, preconditions, security, operation ids, and request ids |
+| `schema` | The schema the migrations build, replayed into SQLite: names, ids, instants, timestamps, foreign keys, indexes, and secrets |
+| `wrangler` | The Workers config: environments, D1 names and preview databases, asset routing, and observability |
 | `judge` | Nothing by itself. It lists the touched files in scope for a reader to judge, and is at most a warning |
 | `command` | A shell command run at the repository root, such as dependency-cruiser or spectral. A non-zero exit is a finding |
 

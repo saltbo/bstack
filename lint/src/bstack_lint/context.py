@@ -5,7 +5,7 @@ from .config import Config
 from .features import parse_feature
 from .globs import match
 from .model import Finding, Rule
-from .repo import Repo
+from .repo import BaseRepo, Repo
 
 REFERENCE = re.compile(r"\[(spec|rule):\s*([^\]]+)\]")
 
@@ -26,6 +26,10 @@ class Context:
         self.rules = {r.id: r for r in rules}
         self.changes = changes
         self.base = base
+
+    def at_base(self) -> "Context":
+        return Context(BaseRepo(self.repo.root, self.repo.ignore, self.base), self.config,
+                       list(self.rules.values()), None, None)
 
     def expand(self, patterns) -> list[str]:
         out = []

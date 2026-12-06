@@ -1,5 +1,7 @@
 from pathlib import Path
 
+from . import judging
+from .affected import affected
 from .config import load_config, load_rules
 from .context import Context
 from .engines import engine
@@ -29,10 +31,10 @@ def _waive(finding: Finding, waivers) -> None:
 
 
 def lint(root: Path, base: str | None = None, everything: bool = False, only: list | None = None,
-         config_path: Path | None = None) -> dict:
+         config_path: Path | None = None, judge: bool = False) -> dict:
     root = root.resolve()
     config = load_config(root, config_path)
-    repo = Repo(root, config.ignore)
+    repo = Repo(root, config.ignore, untracked=not everything)
     rules = load_rules(root, config)
     if not everything and base is None:
         base = repo.default_base()
@@ -47,10 +49,19 @@ def lint(root: Path, base: str | None = None, everything: bool = False, only: li
         except KeyError:
             raise ConfigError(f"{rule.origin}: rule {rule.id} uses unknown engine {rule.engine}")
         kind = module.kind(rule) if hasattr(module, "kind") else module.KIND
-        for finding in module.run(rule, ctx):
-            if changes is None or _kept(kind, finding, changes):
+        found = list(module.run(rule, ctx))
+        if kind == "ratchet" and changes is not None:
+            before = {(f.path, f.message) for f in module.run(rule, ctx.at_base())}
+            found = [f for f in found if (f.path, f.message) not in before]
+        for finding in found:
+            if changes is None or kind == "ratchet" or _kept(kind, finding, changes):
                 _waive(finding, config.waivers)
                 findings.append(finding)
+    if judge:
+        findings = judging.judge(findings, ctx)
+        for finding in findings:
+            if finding.status == "open":
+                _waive(finding, config.waivers)
     findings.sort(key=lambda f: (ORDER[f.level], f.status != "open", f.path or "", f.line or 0, f.rule))
     return {
         "mode": "all" if changes is None else "changed",
@@ -58,3 +69,13 @@ def lint(root: Path, base: str | None = None, everything: bool = False, only: li
         "rules": len(rules),
         "findings": findings,
     }
+
+
+def affected_tests(root: Path, base: str | None = None, config_path: Path | None = None) -> dict:
+    root = root.resolve()
+    config = load_config(root, config_path)
+    repo = Repo(root, config.ignore)
+    base = base or repo.default_base()
+    if base is None:
+        raise ConfigError("--affected needs a base: pass --base, or fetch the default branch")
+    return affected(Context(repo, config, [], repo.changes(base), base))

@@ -29,8 +29,8 @@
   level: error
   source: project@8
   message: A path from someone's own machine is in the repository.
-  scope: {exclude: ["**/*.lock", "**/pnpm-lock.yaml", "**/package-lock.json", "**/go.sum"]}
-  check: {engine: grep, pattern: "/Users/[A-Za-z][\\w.-]*/|/home/[a-z][\\w.-]*/"}
+  scope: {exclude: ["**/*.lock", "**/pnpm-lock.yaml", "**/package-lock.json", "**/go.sum", $tests, "**/fixtures/**"]}
+  check: {engine: grep, pattern: "/Users/[A-Za-z][\\w.-]*/"}
 
 - id: project/adr-numbering
   level: error

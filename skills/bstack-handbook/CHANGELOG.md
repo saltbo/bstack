@@ -519,3 +519,24 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
 - Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
 - Outcome: pending
+
+## openapi@4 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: these decisions were held only by a reviewer reading the contract, the schema, or the Workers config
+- Expect: each checkable decision names a bstack-lint rule that reads the OpenAPI document, the schema the migrations build, or the wrangler config, and reports only what a change adds
+- Outcome: pending
+
+## database@2 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: these decisions were held only by a reviewer reading the contract, the schema, or the Workers config
+- Expect: each checkable decision names a bstack-lint rule that reads the OpenAPI document, the schema the migrations build, or the wrangler config, and reports only what a change adds
+- Outcome: pending
+
+## cf-workers@5 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: these decisions were held only by a reviewer reading the contract, the schema, or the Workers config
+- Expect: each checkable decision names a bstack-lint rule that reads the OpenAPI document, the schema the migrations build, or the wrangler config, and reports only what a change adds
+- Outcome: pending

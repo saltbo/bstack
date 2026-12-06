@@ -36,6 +36,11 @@ class Config:
     public: list = field(default_factory=list)
     ignore: list = field(default_factory=lambda: ["**/node_modules/**", "**/dist/**", "**/vendor/**"])
     waivers: list = field(default_factory=list)
+    openapi: object = None
+    openapi_prefix: list = field(default_factory=list)
+    schema: dict = field(default_factory=dict)
+    wrangler: str | None = None
+    affected: dict = field(default_factory=dict)
 
 
 def load_config(root: Path, path: Path | None = None) -> Config:
@@ -43,7 +48,8 @@ def load_config(root: Path, path: Path | None = None) -> Config:
     data = yaml.safe_load(path.read_text()) if path.exists() else {}
     data = data or {}
     config = Config()
-    for key in ("packs", "features", "rules", "adr", "tests", "layers", "budget", "public", "ignore"):
+    for key in ("packs", "features", "rules", "adr", "tests", "layers", "budget", "public", "ignore", "openapi",
+                "openapi_prefix", "schema", "wrangler", "affected"):
         if key in data:
             setattr(config, key, data[key])
     for item in data.get("waivers") or []:
