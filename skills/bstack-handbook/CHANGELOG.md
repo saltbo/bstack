@@ -540,3 +540,10 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: these decisions were held only by a reviewer reading the contract, the schema, or the Workers config
 - Expect: each checkable decision names a bstack-lint rule that reads the OpenAPI document, the schema the migrations build, or the wrangler config, and reports only what a change adds
 - Outcome: pending
+
+## testing@4 (2026-12-06)
+
+- Source: Saltbo, session of 2026-12-06, on CI time in airkino and zpan
+- Saw: Tests piled up at the HTTP layer: in zpan 86% of the use-case code that use-case tests reach is reached again by HTTP tests, 48 cases repeat the same 401 check per route, and nothing checked the shape of the suite.
+- Expect: bstack-lint reports a layer that outgrows the one below it, costly cases that prove no scenario, a shared check repeated across files, and cases slower than their layer allows.
+- Outcome: pending

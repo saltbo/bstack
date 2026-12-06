@@ -67,6 +67,46 @@ testing/layer-budget:
   bypass:
     - {spec/features/a.feature: "Feature: A\n  @a/b @e2e\n  Scenario: s\n    Given x\n  @a/c @e2e\n  Scenario: t\n    Given x\n"}
 
+testing/costly-case-proves-a-scenario:
+  config: {layers: {api: ["server/api/**"], usecase: ["server/**"], e2e: ["e2e/**"]}}
+  pass:
+    server/api/a.test.ts: "it('creates a share [spec: shares/create]', () => {})\nit('lists shares', () => {\n  // [spec: shares/list]\n})\n"
+    server/a.test.ts: "it('computes a price', () => {})\n"
+    e2e/a_test.go: "package e2e\n\n// [spec: shares/create]\nfunc TestCreate(t *testing.T) {}\n"
+    e2e/b.spec.ts: "test.describe('Shop', () => {\n  test.beforeEach(async () => {})\n  test('buys [spec: shop/buy]', async () => {})\n  test.skip('later [spec: shop/later]', async () => {})\n})\n"
+  bypass:
+    - {server/api/a.test.ts: "it('creates a share [spec: shares/create]', () => {})\nit('rejects a bad name', () => {})\n"}
+    - {e2e/a.spec.ts: "test.describe('x', () => {\n  test('buys', async () => {})\n})\n"}
+    - {e2e/a_test.go: "package e2e\n\nfunc TestCreate(t *testing.T) {}\n"}
+
+testing/pyramid-shape:
+  config: {layers: {usecase: ["server/**"], api: ["api/**"]}, pyramid: {order: [[usecase, api]]}}
+  pass:
+    server/a.test.ts: "it('a', () => {})\nit('b', () => {})\n"
+    api/a.test.ts: "it('c [spec: a/b]', () => {})\n"
+  bypass:
+    - server/a.test.ts: "it('a', () => {})\n"
+      api/a.test.ts: "it('c', () => {})\nit('d', () => {})\n"
+
+testing/check-tested-once:
+  config: {pyramid: {repeated: 2}}
+  pass:
+    src/a.test.ts: "it('returns 401 without auth', () => {})\n"
+    src/b.test.ts: "it('returns 401 without auth [spec: a/b]', () => {})\nit('ok', () => {})\n"
+    src/c.test.ts: "it('ok', () => {})\n"
+  bypass:
+    - src/a.test.ts: "it('returns 401 without auth', () => {})\n"
+      src/b.test.ts: "it('Returns 401 without auth [spec: a/b]', () => {})\n"
+      src/c.test.ts: "describe('x', () => {\n  it(\"returns 401 without auth\", () => {})\n})\n"
+
+testing/case-within-its-time:
+  config: {layers: {e2e: ["e2e/**"]}, pyramid: {reports: ["reports/*.xml"], seconds: {e2e: 10, default: 1}}}
+  pass:
+    reports/junit.xml: "<testsuites><testsuite><testcase classname=\"e2e/a.spec.ts\" name=\"buys\" time=\"8\"/><testcase classname=\"src/a.test.ts\" name=\"x\" time=\"0.2\"/></testsuite></testsuites>\n"
+  bypass:
+    - {reports/junit.xml: "<testsuites><testsuite><testcase classname=\"src/a.test.ts\" name=\"x\" time=\"3\"/></testsuite></testsuites>\n"}
+    - {reports/junit.xml: "<testsuites><testsuite><testcase file=\"e2e/a.spec.ts\" name=\"buys\" time=\"12.5\"/></testsuite></testsuites>\n"}
+
 testing/no-skip-or-focus:
   pass: {src/a.test.ts: "describe('x', () => { it('y', () => {}) })\nconst skip = list.skip(1)\n"}
   bypass:

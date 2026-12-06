@@ -8,7 +8,7 @@ schema. With a base, only findings the base did not already have are kept.
 
 from importlib import import_module
 
-NAMES = ["exists", "grep", "astgrep", "comments", "trace", "feature", "adr", "diffguard", "judge", "command", "openapi", "schema", "wrangler"]
+NAMES = ["exists", "grep", "astgrep", "comments", "trace", "feature", "adr", "diffguard", "judge", "command", "openapi", "schema", "wrangler", "pyramid"]
 ALIASES = {"ast-grep": "astgrep", "diff-guard": "diffguard"}
 
 

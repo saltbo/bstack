@@ -1,6 +1,6 @@
 ---
 id: testing
-version: 3
+version: 4
 audience: worker
 applies: all
 ---
@@ -12,6 +12,11 @@ What tests a project has and how they are written. Who checks what, and when, is
 ## Decisions
 
 - **Each behavior is tested once, at the cheapest layer that can prove all of it.** The full set of cases lives at the layer that owns the rule. Higher layers prove the wiring and one representative outcome. A scenario names its layer with a tag, such as `@api` or `@e2e`, and `spec/lint.yaml` maps each layer to where its tests live, with a budget for an expensive one. (2026-08-08, 2026-12-06) [rule: testing/scenario-one-layer] [rule: testing/proved-at-its-layer] [rule: testing/layer-budget]
+- **The suite keeps the shape of a pyramid.** `pyramid` in `spec/lint.yaml` orders the layers from cheapest to costliest and sets how slow a case at each may be. (2026-12-06) [rule: testing/pyramid-shape] [rule: testing/costly-case-proves-a-scenario] [rule: testing/check-tested-once] [rule: testing/case-within-its-time]
+  - Each layer holds fewer cases than the cheaper layer below it.
+  - Every case at a costly layer, `@api` and `@e2e` unless the project says otherwise, carries the scenario it proves. A case that proves none is moved to a cheaper layer or deleted.
+  - A check that many routes or pages share, such as authentication, is tested once where it is implemented, with one test that it is wired everywhere, not once per route.
+  - Cases slower than their layer allows are made cheaper or moved down.
 - **Unit tests go through a module's public contract**, with in-memory fakes that ship with the interface they stand in for. (2026-08-02)
 - **An integration test names one real boundary** and runs the production schema, codec, and middleware for it. Repository tests run on the production database engine with the real migrations. (2026-09)
 - **End-to-end tests enter through the product's real entry point and mock nothing inside the project.** Only dependencies outside the project may be faked. Each run has its own database, config, and ports, starts clean, and never shares state with the development environment. It uses a seeded test account. (2026-05-20, 2026-08-02)

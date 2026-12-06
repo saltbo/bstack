@@ -41,6 +41,7 @@ class Config:
     schema: dict = field(default_factory=dict)
     wrangler: str | None = None
     affected: dict = field(default_factory=dict)
+    pyramid: dict = field(default_factory=dict)
 
 
 def load_config(root: Path, path: Path | None = None) -> Config:
@@ -49,7 +50,7 @@ def load_config(root: Path, path: Path | None = None) -> Config:
     data = data or {}
     config = Config()
     for key in ("packs", "features", "rules", "adr", "tests", "layers", "budget", "public", "ignore", "openapi",
-                "openapi_prefix", "schema", "wrangler", "affected"):
+                "openapi_prefix", "schema", "wrangler", "affected", "pyramid"):
         if key in data:
             setattr(config, key, data[key])
     for item in data.get("waivers") or []:
