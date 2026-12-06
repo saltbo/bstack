@@ -56,9 +56,12 @@ def lint(root: Path, base: str | None = None, everything: bool = False, only: li
             raise ConfigError(f"{rule.origin}: rule {rule.id} uses unknown engine {rule.engine}")
         kind = module.kind(rule) if hasattr(module, "kind") else module.KIND
         found = list(module.run(rule, ctx))
-        if kind in ("ratchet", "repo") and changes is not None:
+        whole = kind in ("ratchet", "repo")
+        pathless = [f for f in found if f.path is None and f.status != "review"]
+        if changes is not None and (whole or pathless):
             before = {_key(f) for f in module.run(rule, ctx.at_base())}
-            found = [f for f in found if _key(f) not in before]
+            found = [f for f in found if f.status == "review" or (not whole and f.path is not None)
+                     or _key(f) not in before]
         for finding in found:
             if changes is None or kind in ("ratchet", "repo") or _kept(kind, finding, changes):
                 _waive(finding, config.waivers)

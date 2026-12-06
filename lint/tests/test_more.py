@@ -182,7 +182,7 @@ class RepositoryRuleTests(unittest.TestCase):
             repo.commit()
             repo.write({"src/a.ts": "export const a = 2\n"})
             _, out = run(repo, "--base", "HEAD", "--rule", "project/adr-folder", "--rule", "testing/scenario-proved",
-                         "--format", "json")
+                         "--rule", "testing/gate-runs-bstack-lint", "--format", "json")
             self.assertEqual([], json.loads(out)["findings"])
             repo.write({"src/a.test.ts": "it('buys', () => {})\n"})
             _, out = run(repo, "--base", "HEAD", "--rule", "testing/scenario-proved", "--format", "json")
