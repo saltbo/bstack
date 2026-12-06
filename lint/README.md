@@ -6,7 +6,7 @@
 - **warning**: a default, or a check that can misfire. It is fixed or waived with a reason.
 - **to judge**: a decision only a reader can hold, such as whether a use case owns something. It names the files the change touched. With `--judge`, a model answers it; otherwise the worker answers it in its report. A judgment never fails the run.
 
-By default it checks only the change since the merge base with the default branch: a line finding counts only on a line the change added or modified, and a file finding only on a file it touched. The API contract, the schema, and the Workers config are checked whole at the change and at its base, and only the findings the change adds count. A repository can adopt it while older code still breaks a rule, and nothing new breaks it again.
+By default it checks only the change since the merge base with the default branch: a line finding counts only on a line the change added or modified, and a file finding only on a file it touched. What belongs to the repository as a whole, such as a missing folder, an unproved scenario, the API contract, the schema, or the Workers config, is checked at the change and at its base, and only the findings the change adds count. A repository can adopt it while older code still breaks a rule, and nothing new breaks it again.
 
 ## Run
 

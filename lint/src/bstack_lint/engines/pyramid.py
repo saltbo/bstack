@@ -37,8 +37,8 @@ class Case:
 
 
 def kind(rule):
-    """A layer's share of the suite and a report's timings belong to the repository; a case belongs to its lines."""
-    return "repo" if rule.check["assert"] in ("shape", "slow") else "line"
+    """A layer's share of the suite belongs to the repository, a slow case to its test file, a case to its lines."""
+    return {"shape": "repo", "slow": "file"}.get(rule.check["assert"], "line")
 
 
 def settings(ctx):

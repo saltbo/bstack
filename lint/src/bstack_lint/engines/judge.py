@@ -1,6 +1,6 @@
 """A rule only a reader can judge. It becomes a review item naming the files in scope that the change touched."""
 
-KIND = "repo"
+KIND = "file"
 
 
 def run(rule, ctx):

@@ -146,6 +146,13 @@ def platform(case, root):
     proxy = subprocess.Popen([sys.executable, str(SIM / "sim.py"), "proxy", str(proxy_port)], env=env,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     simcore.setup(sim_root, cfg)
+    # The session runs bstack-lint with `uvx --from git+https://github.com/saltbo/bstack@<commit>`, so the stand-in
+    # serves this checkout there, as it serves the skills installed from it.
+    bstack = sim_root / "github" / "saltbo" / "bstack.git"
+    sh(["git", "clone", "-q", "--bare", str(ROOT), str(bstack)], root)
+    head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    sh(["git", "-C", str(bstack), "update-ref", "refs/heads/main", head], root)
+    sh(["git", "-C", str(bstack), "symbolic-ref", "HEAD", "refs/heads/main"], root)
     with simcore.state() as data:
         data["proxy_pid"] = proxy.pid
 

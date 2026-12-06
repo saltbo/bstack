@@ -173,5 +173,21 @@ class AffectedTests(unittest.TestCase):
             self.assertEqual(1, len(json.loads(out)["findings"]))
 
 
+class RepositoryRuleTests(unittest.TestCase):
+    def test_a_change_answers_for_what_it_breaks_not_for_what_it_found(self):
+        feature = "Feature: Shop\n  @shop/buy\n  Scenario: buy\n    Given x\n"
+        with Repository() as repo:
+            repo.write({"spec/features/shop.feature": feature, "src/a.test.ts": "it('buys [spec: shop/buy]', () => {})\n",
+                        "src/a.ts": "export const a = 1\n"})
+            repo.commit()
+            repo.write({"src/a.ts": "export const a = 2\n"})
+            _, out = run(repo, "--base", "HEAD", "--rule", "project/adr-folder", "--rule", "testing/scenario-proved",
+                         "--format", "json")
+            self.assertEqual([], json.loads(out)["findings"])
+            repo.write({"src/a.test.ts": "it('buys', () => {})\n"})
+            _, out = run(repo, "--base", "HEAD", "--rule", "testing/scenario-proved", "--format", "json")
+            self.assertEqual(["testing/scenario-proved"], [f["rule"] for f in json.loads(out)["findings"]])
+
+
 if __name__ == "__main__":
     unittest.main()

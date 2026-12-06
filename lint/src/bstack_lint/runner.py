@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from . import judging
@@ -21,6 +22,11 @@ def _kept(kind: str, finding: Finding, changes: dict) -> bool:
         return True
     lines = changes[finding.path]
     return any(n in lines for n in range(finding.line, (finding.end_line or finding.line) + 1))
+
+
+def _key(finding: Finding) -> tuple:
+    """A finding the base already had is the same one with other counts in its message."""
+    return finding.path, re.sub(r"\d+", "#", finding.message)
 
 
 def _waive(finding: Finding, waivers) -> None:
@@ -50,11 +56,11 @@ def lint(root: Path, base: str | None = None, everything: bool = False, only: li
             raise ConfigError(f"{rule.origin}: rule {rule.id} uses unknown engine {rule.engine}")
         kind = module.kind(rule) if hasattr(module, "kind") else module.KIND
         found = list(module.run(rule, ctx))
-        if kind == "ratchet" and changes is not None:
-            before = {(f.path, f.message) for f in module.run(rule, ctx.at_base())}
-            found = [f for f in found if (f.path, f.message) not in before]
+        if kind in ("ratchet", "repo") and changes is not None:
+            before = {_key(f) for f in module.run(rule, ctx.at_base())}
+            found = [f for f in found if _key(f) not in before]
         for finding in found:
-            if changes is None or kind == "ratchet" or _kept(kind, finding, changes):
+            if changes is None or kind in ("ratchet", "repo") or _kept(kind, finding, changes):
                 _waive(finding, config.waivers)
                 findings.append(finding)
     if judge:
