@@ -79,3 +79,30 @@ def affected_tests(root: Path, base: str | None = None, config_path: Path | None
     if base is None:
         raise ConfigError("--affected needs a base: pass --base, or fetch the default branch")
     return affected(Context(repo, config, [], repo.changes(base), base))
+
+
+MUTABLE = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts")
+
+
+def mutation_targets(root: Path, base: str | None = None, config_path: Path | None = None) -> list[str]:
+    """The changed lines of source files as Stryker `--mutate` ranges, such as `src/a.ts:4-9`."""
+    root = root.resolve()
+    config = load_config(root, config_path)
+    repo = Repo(root, config.ignore)
+    base = base or repo.default_base()
+    if base is None:
+        raise ConfigError("--mutate needs a base: pass --base, or fetch the default branch")
+    out = []
+    for path, lines in sorted(repo.changes(base).items()):
+        if not path.endswith(MUTABLE) or path.endswith(".d.ts") or match(path, config.tests) or not lines:
+            continue
+        ordered = sorted(lines)
+        start = previous = ordered[0]
+        for line in ordered[1:] + [None]:
+            if line is not None and line == previous + 1:
+                previous = line
+                continue
+            out.append(f"{path}:{start}-{previous}")
+            if line is not None:
+                start = previous = line
+    return out

@@ -1,90 +1,138 @@
 - id: testing/feature-parses
   level: error
-  source: testing@4
+  source: testing@5
   message: The feature file is not valid Gherkin.
   check: {engine: feature, assert: parses}
 
 - id: testing/scenario-has-one-id
   level: error
-  source: testing@4
+  source: testing@5
   message: A scenario carries exactly one id tag, @area/name.
   check: {engine: feature, assert: one-id}
 
 - id: testing/scenario-id-unique
   level: error
-  source: testing@4
+  source: testing@5
   message: Another scenario already uses this id.
   check: {engine: feature, assert: unique-id}
 
 - id: testing/scenario-product-language
   level: warning
-  source: testing@4
+  source: testing@5
   message: The step reads like implementation, such as an HTTP path, a selector, a mock, or code. State the behavior in product language.
   check: {engine: feature, assert: product-language}
 
 - id: testing/scenario-no-tables
   level: error
-  source: testing@4
+  source: testing@5
   message: A scenario has no data tables, doc strings, or examples.
   check: {engine: feature, assert: no-tables}
 
 - id: testing/scenario-proved
   level: error
-  source: testing@4
+  source: testing@5
   message: "No test carries [spec: id] for the scenario"
   check: {engine: trace, assert: proved}
 
 - id: testing/spec-reference-known
   level: error
-  source: testing@4
+  source: testing@5
   message: A test claims to prove a scenario that does not exist
   check: {engine: trace, assert: known}
 
 - id: testing/scenario-one-layer
   level: error
-  source: testing@4
+  source: testing@5
   message: A scenario declares exactly one layer tag.
   check: {engine: trace, assert: one-layer}
 
 - id: testing/proved-at-its-layer
   level: warning
-  source: testing@4
+  source: testing@5
   message: The scenario is proved by a test outside its declared layer;
   check: {engine: trace, assert: at-layer}
 
 - id: testing/layer-budget
   level: warning
-  source: testing@4
+  source: testing@5
   message: A layer holds more scenarios than its budget in spec/lint.yaml. Move cases to a cheaper layer.
   check: {engine: trace, assert: budget}
 
 - id: testing/costly-case-proves-a-scenario
   level: error
-  source: testing@4
+  source: testing@5
   message: "A case at a costly layer proves no scenario. Give it [spec: id] or move what it checks to a cheaper layer;"
   check: {engine: pyramid, assert: anchored}
 
 - id: testing/pyramid-shape
   level: warning
-  source: testing@4
+  source: testing@5
   message: A layer holds more cases than the cheaper layer below it. Move cases down or delete the ones a cheaper layer already covers.
   check: {engine: pyramid, assert: shape}
 
 - id: testing/check-tested-once
   level: warning
-  source: testing@4
+  source: testing@5
   message: The same check is repeated across many files. Test it once where it is implemented, such as a middleware, and assert the wiring once, such as every route being guarded;
   check: {engine: pyramid, assert: repeated}
 
 - id: testing/case-within-its-time
   level: warning
-  source: testing@4
+  source: testing@5
   message: A case is slower than its layer allows in spec/lint.yaml. Share its fixture, drop setup it does not need, or move it to a cheaper layer;
   check: {engine: pyramid, assert: slow}
 
+- id: testing/e2e-parallel
+  level: warning
+  source: testing@5
+  message: The end-to-end suite runs one case at a time. Give each worker its own database, config, and ports, and raise the workers before sharding.
+  check: {engine: playwright, assert: parallel}
+
+- id: testing/e2e-sign-in-once
+  level: warning
+  source: testing@5
+  message: A spec signs in through the UI. Sign in once in a setup project and reuse its storageState; only the test of signing in goes through the form.
+  check: {engine: playwright, assert: login-once}
+
+- id: testing/e2e-case-size
+  level: warning
+  source: testing@5
+  message: An end-to-end case walks more than one journey. Split it, and move checks that need no browser to a cheaper layer;
+  check: {engine: playwright, assert: case-size}
+
+- id: testing/e2e-against-build
+  level: warning
+  source: testing@5
+  message: The end-to-end suite starts a development server, which compiles each page on its first visit. Serve the built app;
+  check: {engine: playwright, assert: built-server}
+
+- id: testing/e2e-timing-report
+  level: error
+  source: testing@5
+  message: The Playwright config writes no JUnit or JSON report, so no one can see which case is slow. Add a junit reporter for bstack-lint to read.
+  check: {engine: playwright, assert: timing-report}
+
+- id: testing/mutant-survives
+  level: warning
+  source: testing@5
+  message: "No test fails when this changed line is mutated, so a bug here would pass the suite. Add the assertion that catches it:"
+  check: {engine: mutation, assert: survived}
+
+- id: testing/test-checks-nothing
+  level: warning
+  source: testing@5
+  message: A test runs mutated code and fails on none of the mutants. Assert the outcome, or delete it;
+  check: {engine: mutation, assert: weak}
+
+- id: testing/test-adds-nothing
+  level: info
+  source: testing@5
+  message: Every mutant this test catches is caught by a cheaper or stronger test. Delete it unless it proves a scenario no other test proves;
+  check: {engine: mutation, assert: redundant}
+
 - id: testing/no-skip-or-focus
   level: error
-  source: testing@4
+  source: testing@5
   message: A required test is skipped or focused.
   scope: {include: [$tests]}
   check:
@@ -105,7 +153,7 @@
 
 - id: testing/no-skip-go
   level: error
-  source: testing@4
+  source: testing@5
   message: A required Go test is skipped.
   scope: {include: ["**/*_test.go"]}
   check:
@@ -119,7 +167,7 @@
 
 - id: testing/no-fixed-sleep
   level: error
-  source: testing@4
+  source: testing@5
   message: A test waits a fixed time. Wait on observable state.
   scope: {include: [$tests]}
   check:
@@ -129,7 +177,7 @@
 
 - id: testing/no-fixed-sleep-go
   level: error
-  source: testing@4
+  source: testing@5
   message: A Go test waits a fixed time. Wait on observable state.
   scope: {include: ["**/*_test.go"]}
   check:
@@ -139,28 +187,28 @@
 
 - id: testing/no-retries
   level: error
-  source: testing@4
+  source: testing@5
   message: The test runner retries failed tests.
   scope: {include: ["**/{playwright,vitest,vite,jest}.config.*", "**/vitest.workspace.*"]}
   check: {engine: grep, pattern: "\\bretr(y|ies)\\s*:\\s*[1-9]"}
 
 - id: testing/no-coverage-target
   level: error
-  source: testing@4
+  source: testing@5
   message: A coverage threshold is set. Waive this rule with the project's declared target.
   scope: {include: ["**/{vitest,vite,jest}.config.*", "**/package.json"]}
   check: {engine: grep, pattern: "\\bcoverageThreshold\\b|\\bthresholds\\s*:"}
 
 - id: testing/script-names
   level: error
-  source: testing@4
+  source: testing@5
   message: The test scripts are test and test:e2e, and no others.
   scope: {include: [package.json]}
   check: {engine: grep, pattern: "\"test:(?!e2e\")[^\"]*\"\\s*:"}
 
 - id: testing/gate-runs-bstack-lint
   level: error
-  source: testing@4
+  source: testing@5
   message: CI runs bstack-lint as part of the gate.
   scope: {include: [".github/workflows/*.yml", ".github/workflows/*.yaml"]}
   check: {engine: grep, require: true, pattern: "bstack-lint"}

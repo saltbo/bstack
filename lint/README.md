@@ -23,6 +23,7 @@ uvx --from "git+https://github.com/saltbo/bstack@<commit>#subdirectory=lint" bst
 | `--config <file>` | Use another configuration than `spec/lint.yaml`, to try the checker on a repository before adopting it |
 | `--judge` | Answer the items to judge with a model, through an OpenAI-compatible chat completions endpoint named by `BSTACK_LINT_MODEL_URL`, with the model in `BSTACK_LINT_MODEL` and an optional key in `BSTACK_LINT_MODEL_KEY`. A verdict that the rule fails becomes warnings where the model points |
 | `--affected` | Print, instead of a report, the test files the change can affect, one per line: tests that import a changed file directly or through others, and tests that prove a changed scenario. It prints `all` when the change touches something every test depends on, such as a lockfile, a dependency in `package.json`, or a test configuration. A change to scripts in `package.json` or to type declarations alone does not count, since neither changes what a test does at run time |
+| `--mutate` | Print, instead of a report, the changed lines of TypeScript and JavaScript sources as Stryker `--mutate` ranges, such as `src/a.ts:4-9`, comma-separated. Tests and type declarations are left out |
 | `--list-rules` | Every pack rule with its level, engine, and source |
 
 It exits 0 when no error is left, 1 when one is, and 2 when a rule or the configuration cannot be used.
@@ -44,6 +45,8 @@ pyramid:
   repeated: 4
   reports: ["reports/junit.xml"]
   seconds: {e2e: 15, default: 1}
+e2e: {login_files: 1, max_lines: 80, max_pages: 3}
+mutation: {reports: ["reports/mutation/*.json"]}
 public: ["pkg/**"]
 openapi: docs/openapi.json
 openapi_prefix: [api]
@@ -56,7 +59,7 @@ waivers:
     reason: comments move to spec/ module by module, issue 41
 ```
 
-Every key is optional. Without the file, the `project`, `testing`, `build`, and `verification` packs run, scenarios are read from `spec/features`, tests are found by their usual file names, and no layers are set. `layers` maps each layer tag that scenarios carry to where its tests live; a test file belongs to the first layer whose globs match it. `pyramid` gives chains of layers from cheapest to costliest, the layers whose every case carries `[spec: id]`, how many files may repeat one case title, the JUnit reports a test run left on disk, and the slowest a case may be per layer. `public` lists the paths of a package published for others, whose exported API may keep its doc comments. `openapi` names the committed OpenAPI document, or `{run: <command>}` that prints it, and `openapi_prefix` the leading segments that are a mount point rather than a resource. `schema` gives the `migrations` globs when they are not in `migrations/` or `drizzle/`, the `dialect`, and the tables a library owns. `wrangler` names the Workers config when it is not `wrangler.toml`, `.json`, or `.jsonc` at the root. A waiver without `paths` covers the whole rule, and every waiver has a reason.
+Every key is optional. Without the file, the `project`, `testing`, `build`, and `verification` packs run, scenarios are read from `spec/features`, tests are found by their usual file names, and no layers are set. `layers` maps each layer tag that scenarios carry to where its tests live; a test file belongs to the first layer whose globs match it. `pyramid` gives chains of layers from cheapest to costliest, the layers whose every case carries `[spec: id]`, how many files may repeat one case title, the JUnit reports a test run left on disk, and the slowest a case may be per layer. `e2e` sets how many spec files may sign in through the form and how long an end-to-end case may be. `mutation.reports` names the Stryker or gremlins JSON reports a mutation run left on disk. `public` lists the paths of a package published for others, whose exported API may keep its doc comments. `openapi` names the committed OpenAPI document, or `{run: <command>}` that prints it, and `openapi_prefix` the leading segments that are a mount point rather than a resource. `schema` gives the `migrations` globs when they are not in `migrations/` or `drizzle/`, the `dialect`, and the tables a library owns. `wrangler` names the Workers config when it is not `wrangler.toml`, `.json`, or `.jsonc` at the root. A waiver without `paths` covers the whole rule, and every waiver has a reason.
 
 ## Rules
 
@@ -88,6 +91,8 @@ A project rule's `source` names the ADR that cites it. `scope` takes globs and t
 | `openapi` | The contract: path segments, names, status codes, problems, envelopes, preconditions, security, operation ids, and request ids |
 | `schema` | The schema the migrations build, replayed into SQLite: names, ids, instants, timestamps, foreign keys, indexes, and secrets |
 | `wrangler` | The Workers config: environments, D1 names and preview databases, asset routing, and observability |
+| `playwright` | `assert: parallel`, `login-once`, `case-size`, `built-server`, or `timing-report`, over the Playwright config, the workflows, and the end-to-end specs |
+| `mutation` | `assert: survived`, `weak`, or `redundant`, over Stryker reports in the mutation-testing-elements schema and gremlins reports |
 | `pyramid` | `assert: anchored`, `shape`, `repeated`, or `slow`, over the test cases of each layer and the timings in JUnit reports |
 | `judge` | Nothing by itself. It lists the touched files in scope for a reader to judge, and is at most a warning |
 | `command` | A shell command run at the repository root, such as dependency-cruiser or spectral. A non-zero exit is a finding |

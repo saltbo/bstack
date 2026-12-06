@@ -547,3 +547,10 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: Tests piled up at the HTTP layer: in zpan 86% of the use-case code that use-case tests reach is reached again by HTTP tests, 48 cases repeat the same 401 check per route, and nothing checked the shape of the suite.
 - Expect: bstack-lint reports a layer that outgrows the one below it, costly cases that prove no scenario, a shared check repeated across files, and cases slower than their layer allows.
 - Outcome: pending
+
+## testing@5 (2026-12-06)
+
+- Source: Saltbo, session of 2026-12-06, on end-to-end time and test value in airkino and zpan
+- Saw: zpan ran its end-to-end suite one case at a time on four machines, both projects signed in through the form in every spec and kept no case timings, and nothing measured whether a test catches bugs.
+- Expect: bstack-lint names the serial suite, form sign-ins, long cases, development servers, and missing timing reports, and reads mutation reports to name surviving mutants and tests that catch nothing or nothing new.
+- Outcome: pending

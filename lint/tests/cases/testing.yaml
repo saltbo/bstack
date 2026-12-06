@@ -153,3 +153,76 @@ testing/gate-runs-bstack-lint:
   pass: {.github/workflows/ci.yml: "steps:\n  - run: uvx --from bstack-lint bstack-lint --base origin/main\n"}
   bypass:
     - {.github/workflows/ci.yml: "steps:\n  - run: pnpm test\n"}
+
+testing/e2e-parallel:
+  pass: {playwright.config.ts: "export default defineConfig({ fullyParallel: true, workers: process.env.CI ? 4 : undefined, timeout: 1 })\n"}
+  bypass:
+    - {playwright.config.ts: "export default defineConfig({ workers: 1 })\n", .github/workflows/ci.yml: "run: pnpm e2e --shard=1/4\n"}
+    - {playwright.config.ts: "export default defineConfig({ fullyParallel: false, workers: 4 })\n"}
+    - {playwright.config.ts: "export default defineConfig({ workers: process.env.CI ? 1 : undefined })\n"}
+
+x-login: &login
+  e2e/helpers.ts: "export async function signIn(page) {\n  await page.getByLabel('Password').fill('x')\n}\n"
+  e2e/auth.spec.ts: "test('signs in', async ({ page }) => { await signIn(page) })\n"
+
+testing/e2e-sign-in-once:
+  pass:
+    <<: *login
+    e2e/files.spec.ts: "test('lists files', async ({ page }) => { await page.goto('/') })\n"
+  bypass:
+    - <<: *login
+      e2e/files.spec.ts: "test('lists files', async ({ page }) => { await signIn(page) })\n"
+    - <<: *login
+      e2e/files.spec.ts: "test('lists files', async ({ page }) => {\n  await page.fill('#password', 'x')\n})\n"
+
+testing/e2e-case-size:
+  config: {e2e: {max_lines: 4, max_pages: 1}}
+  pass: {e2e/a.spec.ts: "test('buys', async ({ page }) => {\n  await page.goto('/')\n})\n"}
+  bypass:
+    - {e2e/a.spec.ts: "test('buys', async ({ page }) => {\n  await page.goto('/')\n  a()\n  b()\n  c()\n})\n"}
+    - {e2e/a.spec.ts: "test('buys', async ({ page }) => {\n  await page.goto('/')\n  await page.goto('/cart')\n})\n"}
+
+testing/e2e-against-build:
+  pass:
+    package.json: '{"scripts": {"build": "vite build", "preview": "vite preview --port 4173", "dev": "vite dev"}}'
+    playwright.config.ts: "export default { webServer: { command: 'pnpm build && pnpm preview', port: 4173 } }\n"
+  bypass:
+    - package.json: '{"scripts": {"dev": "vite dev"}}'
+      playwright.config.ts: "export default { webServer: { command: 'pnpm dev', port: 5173 } }\n"
+    - {playwright.config.ts: "export default { webServer: [{ command: `node node_modules/vite/bin/vite.js --port 5185`, port: 5185 }] }\n"}
+    - {playwright.config.ts: "export default { webServer: { command: \"next dev -p 3000\" } }\n"}
+
+testing/e2e-timing-report:
+  pass: {playwright.config.ts: "export default { reporter: [['list'], ['junit', { outputFile: 'reports/e2e.xml' }]] }\n"}
+  bypass:
+    - {playwright.config.ts: "export default { reporter: process.env.CI ? 'github' : 'list' }\n"}
+
+x-stryker: &stryker
+  config: {mutation: {reports: ["reports/mutation/*.json"]}, layers: {unit: ["src/**"], api: ["api/**"]}, pyramid: {order: [[unit, api]]}}
+
+testing/mutant-survives:
+  <<: *stryker
+  pass:
+    src/a.ts: "export const a = (x) => x > 1\n"
+    reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "mutatorName": "EqualityOperator", "replacement": "x >= 1", "status": "Killed", "location": {"start": {"line": 1, "column": 28}}, "killedBy": ["t0"], "coveredBy": ["t0"]}]}}}'
+  bypass:
+    - src/a.ts: "export const a = (x) => x > 1\n"
+      reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "mutatorName": "EqualityOperator", "replacement": "x >= 1", "status": "Survived", "location": {"start": {"line": 1, "column": 28}}, "coveredBy": ["t0"]}]}}}'
+    - pkg/a.go: "package pkg\n"
+      reports/mutation/g.json: '{"files": [{"file_name": "pkg/a.go", "mutations": [{"line": 1, "column": 1, "type": "CONDITIONALS_NEGATION", "status": "LIVED"}]}]}'
+
+
+
+testing/test-checks-nothing:
+  config: {mutation: {reports: ["reports/mutation/*.json"], min_covered: 1}}
+  pass:
+    reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "status": "Killed", "location": {"start": {"line": 1}}, "killedBy": ["t0"], "coveredBy": ["t0"]}, {"id": "1", "status": "Killed", "location": {"start": {"line": 1}}, "killedBy": ["t1"], "coveredBy": ["t1"]}]}}, "testFiles": {"src/a.test.ts": {"tests": [{"id": "t0", "name": "a"}, {"id": "t1", "name": "b"}]}}}'
+  bypass:
+    - reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "status": "Killed", "location": {"start": {"line": 1}}, "killedBy": ["t0"], "coveredBy": ["t0", "t1"]}]}}, "testFiles": {"src/a.test.ts": {"tests": [{"id": "t0", "name": "a"}, {"id": "t1", "name": "b"}]}}}'
+
+testing/test-adds-nothing:
+  <<: *stryker
+  pass:
+    reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "status": "Killed", "location": {"start": {"line": 1}}, "killedBy": ["t0"], "coveredBy": ["t0", "t1"]}, {"id": "1", "status": "Killed", "location": {"start": {"line": 2}}, "killedBy": ["t1"], "coveredBy": ["t1"]}]}}, "testFiles": {"src/a.test.ts": {"tests": [{"id": "t0", "name": "a"}]}, "api/a.test.ts": {"tests": [{"id": "t1", "name": "b"}]}}}'
+  bypass:
+    - reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "status": "Killed", "location": {"start": {"line": 1}}, "killedBy": ["t0", "t1"], "coveredBy": ["t0", "t1"]}]}}, "testFiles": {"src/a.test.ts": {"tests": [{"id": "t0", "name": "a"}]}, "api/a.test.ts": {"tests": [{"id": "t1", "name": "b"}]}}}'

@@ -122,6 +122,8 @@ def run(rule, ctx):
                 continue
             for case in tree.iter("testcase"):
                 source = case.get("file") or case.get("classname") or ""
+                if source not in ctx.repo.files:
+                    source = next((f for f in ctx.repo.files if f.endswith("/" + source)), source)
                 layer = layer_of(source, ctx)
                 limit = limits.get(layer, limits.get("default"))
                 seconds = float(case.get("time") or 0)

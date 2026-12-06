@@ -150,6 +150,28 @@ class AffectedTests(unittest.TestCase):
             self.assertFalse(result["all"])
             self.assertEqual([], result["tests"])
 
+    def test_mutation_targets_are_the_changed_source_lines(self):
+        with Repository() as repo:
+            repo.write({"src/a.ts": "a\nb\nc\nd\ne\n", "src/a.test.ts": "x\n", "src/b.d.ts": "x\n"})
+            repo.commit()
+            repo.write({"src/a.ts": "a\nB\nC\nd\nE\n", "src/a.test.ts": "y\n", "src/b.d.ts": "y\n"})
+            _, out = run(repo, "--mutate", "--base", "HEAD")
+            self.assertEqual("src/a.ts:2-3,src/a.ts:5-5", out.strip())
+
+    def test_a_change_is_not_judged_on_the_worth_of_each_test(self):
+        report = ('{"files": {"src/a.ts": {"mutants": [{"id": "0", "status": "Killed", "location": {"start": {"line": 1}},'
+                  ' "killedBy": ["t0", "t1"], "coveredBy": ["t0", "t1"]}]}}, "testFiles": {"src/a.test.ts": {"tests":'
+                  ' [{"id": "t0", "name": "a"}, {"id": "t1", "name": "b"}]}}}')
+        with Repository() as repo:
+            repo.write({"spec/lint.yaml": "packs: [testing]\nmutation: {reports: [reports/m.json]}\n",
+                        "src/a.ts": "export const a = 1\n"})
+            repo.commit()
+            repo.write({"src/a.ts": "export const a = 2\n", "reports/m.json": report})
+            _, out = run(repo, "--base", "HEAD", "--rule", "testing/test-adds-nothing", "--format", "json")
+            self.assertEqual([], json.loads(out)["findings"])
+            _, out = run(repo, "--all", "--rule", "testing/test-adds-nothing", "--format", "json")
+            self.assertEqual(1, len(json.loads(out)["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,7 +6,7 @@ from pathlib import Path
 from . import report
 from .config import load_pack, pack_names
 from .model import ConfigError
-from .runner import affected_tests, lint
+from .runner import affected_tests, lint, mutation_targets
 
 
 def main(argv=None) -> int:
@@ -24,6 +24,8 @@ def main(argv=None) -> int:
     parser.add_argument("--output", help="also write the JSON report to this file")
     parser.add_argument("--affected", action="store_true",
                         help="print the test files the change can affect, one per line, or `all`")
+    parser.add_argument("--mutate", action="store_true",
+                        help="print the changed lines of source files as Stryker --mutate ranges, comma-separated")
     parser.add_argument("--list-rules", action="store_true", help="print the rules of every pack and exit")
     args = parser.parse_args(argv)
     try:
@@ -39,6 +41,11 @@ def main(argv=None) -> int:
                 print(json.dumps(out, indent=2))
             else:
                 print("all" if out["all"] else "\n".join(out["tests"]))
+            return 0
+        if args.mutate:
+            targets = mutation_targets(Path(args.root), base=args.base,
+                                       config_path=Path(args.config) if args.config else None)
+            print(json.dumps(targets) if args.format == "json" else ",".join(targets))
             return 0
         result = lint(Path(args.root), base=args.base, everything=args.all, only=args.rule,
                       config_path=Path(args.config) if args.config else None, judge=args.judge)
