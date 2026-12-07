@@ -26,7 +26,7 @@ project/pre-commit-hook:
     - {.githooks/pre-commit: "pnpm lint\n", package.json: "{\"scripts\": {\"lint\": \"bstack-lint\"}}\n"}
 
 project/no-other-documents:
-  pass: {README.md: "x", docs/README.md: "x", spec/README.md: "x", docs/adr/0001-start.md: "x", UX.md: "x", .github/pull_request_template.md: "x", .claude/skills/a/SKILL.md: "x", skills/use-app/SKILL.md: "x", e2e/fixtures/sample.md: "x", docs/i18n/README.ja.md: "x"}
+  pass: {README.md: "x", docs/README.md: "x", spec/README.md: "x", docs/adr/0001-start.md: "x", UX.md: "x", DESIGN.md: "x", ROADMAP.md: "x", .github/pull_request_template.md: "x", .claude/skills/a/SKILL.md: "x", skills/use-app/SKILL.md: "x", e2e/fixtures/sample.md: "x", docs/i18n/README.ja.md: "x"}
   bypass:
     - {docs/architecture.md: "x"}
     - {docs/promotions.md: "x"}

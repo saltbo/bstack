@@ -28,13 +28,13 @@
 - id: project/no-other-documents
   level: error
   source: project@10
-  message: Beside its code, a repository keeps only spec/, its ADRs, UX.md, DESIGN.md, README.md, and agent instructions. A plan, a design note, or what one change settled goes in its issue or PR.
+  message: Beside its code, a repository keeps only spec/, its ADRs, UX.md, DESIGN.md, ROADMAP.md, README.md, and agent instructions. A plan, a design note, or what one change settled goes in its issue or PR.
   fix: Move behavior to spec/features, an architecture decision to docs/adr, and the rest to the issue or PR. Documentation the product publishes is waived in spec/lint.yaml with its reason.
   check:
     engine: exists
     forbid: ["**/*.md", "**/*.mdx"]
     allow: ["spec/**", $adr, $tests, "**/README*.md", "**/CHANGELOG*.md", "**/AGENTS.md", "**/CLAUDE.md", UX.md,
-            DESIGN.md, "LICENSE*", CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, ".github/**", ".changeset/**",
+            DESIGN.md, ROADMAP.md, "LICENSE*", CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, ".github/**", ".changeset/**",
             ".claude/**", ".agents/**", ".codex/**", "**/skills/**", "**/fixtures/**", "**/testdata/**"]
 
 - id: project/nothing-personal

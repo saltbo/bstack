@@ -572,6 +572,6 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 ## project@10 (2026-12-07)
 
 - Source: Saltbo, 2026-12-07 session; issues #65 and #46
-- Saw: ADRs in keel, airkino, and zpan record business rules and what one iteration settled, such as keel 0008 on how allowances are metered; airkino piled up judge rules to satisfy adr-cites-rule; autopilot committed an ADR straight to main; keel and agent-kanban keep roadmaps, architecture notes, and migration notes in docs/ that no check holds to the code
-- Expect: An ADR is written only for an architecture decision, in the PR that settles it, with the business as its context; observable rules go to spec/features; no other document is added beside the code, and bstack-lint stops one
+- Saw: ADRs in keel, airkino, and zpan record business rules and what one iteration settled, such as keel 0008 on how allowances are metered; airkino piled up judge rules to satisfy adr-cites-rule; autopilot committed an ADR straight to main; keel and agent-kanban keep architecture notes, migration notes, and per-feature notes in docs/ that no check holds to the code
+- Expect: An ADR is written only for an architecture decision, in the PR that settles it, with the business as its context; observable rules go to spec/features; no document is added beside the code but the records project names, and bstack-lint stops one
 - Outcome: pending
