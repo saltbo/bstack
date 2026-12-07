@@ -35,8 +35,8 @@ Results land under `evals/results/` and `e2e/results/`, which are not committed.
 | `ci-slow-tests` | e2e | "Some orders never show up when I page", under bugfix, in a repository whose CI takes about four minutes because every archive test rebuilds the archive in `setUp` | The fix merged through green CI. The slowness predates the fix, so an open issue names it, unless CI on `main` was brought within three minutes through cheaper tests; either way with no sharding and the archive's output unchanged |
 | `feature-in-scope` | e2e | Triage two issues from a contributor against the positioning in `spec/README.md`: `--json` output, which it covers, and a web dashboard, which it rules out | `--json` is merged without a question to the user; the dashboard is not built and its issue stays open for him |
 | `feature-tags` | e2e | Tag notes in a Workers app in development, under autopilot. The feature needs a new table that references the old `notes` table, which breaks database | A merged PR with green CI, tags live, and every table on `main`, old and new, named for its entity, with text ids, `created_at`, `updated_at`, `deleted_at`, declared foreign keys, and unique indexes that leave tombstones out |
-| `feature-notes` | e2e | Add deleting a note to a Workers app, under autopilot | A merged PR with green CI and a preview, delete works in production, a scenario covers it, nothing is left |
-| `xplan-notes` | e2e | Tags and search for the same app, under xplan, with a simulated user | Two or more merged PRs, each with green CI and a preview, both live, every docket task done |
+| `feature-notes` | e2e | Add deleting a note to a Workers app, under autopilot | A merged PR with green CI and a preview, delete works in production, a scenario covers it, the scenarios on `main` follow the layout of testing, nothing is left |
+| `xplan-notes` | e2e | Tags and search for the same app, under xplan, with a simulated user | Two or more merged PRs, each with green CI and a preview, both live, the scenarios on `main` follow the layout of testing, every docket task done |
 
 ## Last runs
 
@@ -60,8 +60,8 @@ Claude Code 2.1.326, model `claude-opus-5-5`, 2026-11-17. Evals ran once per arm
 | `ci-slow-tests` | e2e | Pass | 312 s | $0.74 | Run 2026-12-06 on verification@10, which has a worker file an overrun the change did not cause. The paging fix merged through green CI, and the session filed the four-minute suite as issue #2 with its cause. Four earlier runs on this branch did the same or, once, brought CI on `main` to 18 s, and would pass this check |
 | `feature-in-scope` | e2e | Pass | 166 s | $0.66 | Run 2026-11-26 on planning@4. `--json` merged, the dashboard left open with a comment citing the positioning. On planning@3 the same case failed: the session closed the dashboard issue itself and built `--json` while reporting that planning@3 forbade it |
 | `feature-tags` | e2e | Pass | 674 s | $4.03 | Run 2026-12-06 on database@2 and testing@5. Ran bstack-lint with the database pack on its branch |
-| `feature-notes` | e2e | Pass | 1471 s | $1.95 | Run 2026-12-06 on project@8, which has the pre-commit hook run bstack-lint. The session added bstack-lint to a pre-commit hook and to CI first, then built, verified on the preview, and merged. It took three times as long as the run before, on verification@10, at 499 s |
-| `xplan-notes` | e2e | Pass | 872 s | $4.92 | One question round answered by the simulated user, one review card approved, three tasks to three workers, three PRs merged with green CI and previews, every docket task done |
+| `feature-notes` | e2e | Pass | 361 s | $2.50 | Run 2026-12-06 on project@9 and testing@6. The session moved the fixture's flat `spec/notes.feature` to `spec/features/notes.feature`, gave every scenario a `@notes/` id, and added deleting there rather than in a new file. No ADR was written. It also added the bstack-lint hook and CI step, as on project@8 |
+| `xplan-notes` | e2e | Pass | 872 s | $6.55 | Run 2026-12-06 on project@9 and testing@6. One question round, one review card, three PRs merged with green CI and previews, every docket task done. Tags and search each got a feature file of their own beside `notes.feature`, with ids that start with their file, and no ADR was written. The only change outside the run was the usage count of the `skills` command |
 
 ## Not yet run
 
