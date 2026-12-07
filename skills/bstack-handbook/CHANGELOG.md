@@ -477,3 +477,80 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: Repositories had no pre-commit hook, so lint and vet errors were first found in CI, and agents working on an older repository did not add one.
 - Expect: Every repository an agent works on has a pre-commit hook running format, lint, and vet, and an agent adds one first when it is missing, in an old project too.
 - Outcome: pending
+
+## project@8 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed. Running the check was then asked of the worker in several handbooks, and a session that loaded none of them never ran it.
+- Expect: each checkable decision names a bstack-lint rule, and every repository's pre-commit hook runs bstack-lint, so no commit lands unchecked and no handbook has to ask for it.
+- Outcome: pending
+
+## testing@3 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
+- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
+- Outcome: pending
+
+## build@7 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
+- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
+- Outcome: pending
+
+## frontend@3 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
+- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
+- Outcome: pending
+
+## backend@3 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
+- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
+- Outcome: pending
+
+## verification@10 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed. A CI overrun was deferred whether the change caused it or found it.
+- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports. A worker whose change made CI run over fixes it before merging, and files an overrun it found as a follow-up.
+- Outcome: pending
+
+## openapi@4 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: these decisions were held only by a reviewer reading the contract, the schema, or the Workers config. A document printed by a command at lint time had no version on the base, so every existing finding was reported as new.
+- Expect: each checkable decision names a bstack-lint rule that reads the OpenAPI document, the schema the migrations build, or the wrangler config, and reports only what a change adds. The generated document is committed and CI fails when it is stale.
+- Outcome: pending
+
+## database@2 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: these decisions were held only by a reviewer reading the contract, the schema, or the Workers config
+- Expect: each checkable decision names a bstack-lint rule that reads the OpenAPI document, the schema the migrations build, or the wrangler config, and reports only what a change adds
+- Outcome: pending
+
+## cf-workers@5 (2026-12-06)
+
+- Source: conversation with Saltbo, 2026-12-06: bstack-lint
+- Saw: these decisions were held only by a reviewer reading the contract, the schema, or the Workers config
+- Expect: each checkable decision names a bstack-lint rule that reads the OpenAPI document, the schema the migrations build, or the wrangler config, and reports only what a change adds
+- Outcome: pending
+
+## testing@4 (2026-12-06)
+
+- Source: Saltbo, session of 2026-12-06, on CI time in airkino and zpan
+- Saw: Tests piled up at the HTTP layer: in zpan 86% of the use-case code that use-case tests reach is reached again by HTTP tests, 48 cases repeat the same 401 check per route, and nothing checked the shape of the suite.
+- Expect: bstack-lint reports a layer that outgrows the one below it, costly cases that prove no scenario, a shared check repeated across files, and cases slower than their layer allows.
+- Outcome: pending
+
+## testing@5 (2026-12-06)
+
+- Source: Saltbo, session of 2026-12-06, on end-to-end time and test value in airkino and zpan
+- Saw: zpan ran its end-to-end suite one case at a time on four machines, both projects signed in through the form in every spec and kept no case timings, and nothing measured whether a test catches bugs.
+- Expect: bstack-lint names the serial suite, form sign-ins, long cases, development servers, and missing timing reports, and reads mutation reports to name surviving mutants and tests that catch nothing or nothing new.
+- Outcome: pending

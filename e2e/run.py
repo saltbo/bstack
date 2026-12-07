@@ -111,6 +111,16 @@ def dependencies(fixture):
     return target
 
 
+def serve_this_checkout_as_bstack(sim_root, root):
+    """Sessions run bstack-lint from `git+https://github.com/saltbo/bstack@<commit>`, so the stand-in serves this
+    checkout's HEAD there, as it serves the skills installed from it."""
+    bstack = sim_root / "github" / "saltbo" / "bstack.git"
+    sh(["git", "clone", "-q", "--bare", str(ROOT), str(bstack)], root)
+    head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    sh(["git", "-C", str(bstack), "update-ref", "refs/heads/main", head], root)
+    sh(["git", "-C", str(bstack), "symbolic-ref", "HEAD", "refs/heads/main"], root)
+
+
 def platform(case, root):
     """Bring up the stand-in: its repositories, the proxy for deployments, and the session's environment."""
     spec = json.loads((case / "case.json").read_text())
@@ -146,6 +156,7 @@ def platform(case, root):
     proxy = subprocess.Popen([sys.executable, str(SIM / "sim.py"), "proxy", str(proxy_port)], env=env,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     simcore.setup(sim_root, cfg)
+    serve_this_checkout_as_bstack(sim_root, root)
     with simcore.state() as data:
         data["proxy_pid"] = proxy.pid
 

@@ -30,23 +30,23 @@ A task runs on one version from start to finish. A gap or a wrong entry is repor
 <!-- index:start -->
 | Handbook | Version | For | Applies to |
 | --- | --- | --- | --- |
-| [project](lifecycle/project.md) | 7 | leader | all |
+| [project](lifecycle/project.md) | 8 | leader | all |
 | [planning](lifecycle/planning.md) | 4 | leader | all |
 | [design](lifecycle/design.md) | 4 | worker | all |
-| [openapi](lifecycle/openapi.md) | 3 | worker | projects with an HTTP API |
-| [database](lifecycle/database.md) | 1 | worker | projects with a database |
-| [backend](lifecycle/backend.md) | 2 | worker | projects with a backend |
-| [frontend](lifecycle/frontend.md) | 2 | worker | projects with a web frontend |
-| [build](lifecycle/build.md) | 6 | worker | all |
-| [testing](lifecycle/testing.md) | 2 | worker | all |
-| [verification](lifecycle/verification.md) | 9 | leader, worker | all |
+| [openapi](lifecycle/openapi.md) | 4 | worker | projects with an HTTP API |
+| [database](lifecycle/database.md) | 2 | worker | projects with a database |
+| [backend](lifecycle/backend.md) | 3 | worker | projects with a backend |
+| [frontend](lifecycle/frontend.md) | 3 | worker | projects with a web frontend |
+| [build](lifecycle/build.md) | 7 | worker | all |
+| [testing](lifecycle/testing.md) | 5 | worker | all |
+| [verification](lifecycle/verification.md) | 10 | leader, worker | all |
 | [versioning](lifecycle/versioning.md) | 1 | leader, worker | all |
 | [deploy](lifecycle/deploy.md) | 2 | leader | services we run |
 | [release](lifecycle/release.md) | 1 | leader | artifacts others install |
 | [operate](lifecycle/operate.md) | 2 | leader | all |
 | [docker-service](types/docker-service.md) | 1 | leader, worker | projects that declare this type |
 | [client-app](types/client-app.md) | 1 | leader, worker | projects that declare this type |
-| [cf-workers](types/cf-workers.md) | 4 | leader, worker | projects that declare this type |
+| [cf-workers](types/cf-workers.md) | 5 | leader, worker | projects that declare this type |
 | [go-cli](types/go-cli.md) | 1 | leader, worker | projects that declare this type |
 | [authority](policies/authority.md) | 2 | leader | all |
 | [resources](policies/resources.md) | 1 | leader | all |

@@ -21,6 +21,7 @@ Every document here is written and revised per [bstack-writing](skills/bstack-wr
 | `skills/bstack-worker/` | The worker skill. Installed |
 | `skills/bstack-writing/` | How Markdown is written and revised, skills included. Installed, pinned, and loaded without being asked for |
 | [.agents/skills/revise-from-evidence/](.agents/skills/revise-from-evidence/SKILL.md) | How to trace a wrong behavior to the text that caused it, revise it, and prove the revision, with `scripts/session.py`. A skill of this repository only, linked into `.claude/skills/` because Claude Code reads skills only from there |
+| [lint/](lint/README.md) | `bstack-lint` and its rule packs. A pack rule comes from a Decision of the handbook it is named after, which cites it, so the two change together |
 | `evals/` | Cases for one skill, run by `claude plugin eval`, which loads `skills/` through `.claude-plugin/plugin.json` |
 | `e2e/` | Cases for the whole system, each one real session on the local stand-in for GitHub and Cloudflare in `e2e/sim/`, run by `e2e/run.py` |
 | [docs/evaluation.md](docs/evaluation.md) | How to run both, and how the skills behaved in recorded runs |
@@ -32,11 +33,11 @@ Every document here is written and revised per [bstack-writing](skills/bstack-wr
 - A handbook entry is a Decision, a Default, or an Open question. Nothing becomes a Decision until Saltbo has confirmed it as a standing one. A handbook marked `owner-only` is changed only by him.
 - Every change to a handbook raises its version through `skills/bstack-handbook/scripts/handbook.py`, which also keeps the index, the lock, and the changelog. The skills carry no version, and the commit records a change to one.
 - The issue tracker takes only problems with the text of a handbook or a skill. A defect in a product or a tool is filed with that product.
-- A change is done when the repository tests and the handbook check pass, it is merged to `main`, and the installed copy on his machine matches `main`. The pre-commit hook runs both checks. A change to how agents behave also carries the eval and end-to-end runs that exercise it.
+- A change is done when the repository tests, the lint tests, and the handbook check pass, it is merged to `main`, and the installed copy on his machine matches `main`. The pre-commit hook runs all three. A change to how agents behave also carries the eval and end-to-end runs that exercise it.
 
 ## Handbook
 
-Types: none. This is a repository of text and matches no type handbook
+Types: none. A repository of text, with one Python tool in `lint/`, that matches no type handbook
 Stage: live
 Facts: installed on Saltbo's machine from this checkout by the `skills` command of bbox. Pins point at this working tree, so the branch checked out here is the one that runs
 Preview: none. Nothing is deployed

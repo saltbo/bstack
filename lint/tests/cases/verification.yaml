@@ -1,0 +1,27 @@
+verification/scenario-text-changed:
+  pass:
+    base: {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n"}
+    files: {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n\n  @a/c\n  Scenario: t\n    Given y\n"}
+  bypass:
+    - base: {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n    Then z\n"}
+      files: {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n    Then roughly z\n"}
+    - base: {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n"}
+      files: {spec/features/a.feature: null}
+
+verification/assertions-removed:
+  pass:
+    base: {src/a.test.ts: "test('x', () => {\n  expect(a).toBe(1)\n})\n"}
+    files: {src/a.test.ts: "test('x', () => {\n  expect(a).toBe(2)\n})\n"}
+  bypass:
+    - base: {src/a.test.ts: "test('x', () => {\n  expect(a).toBe(1)\n  expect(b).toBe(2)\n})\n"}
+      files: {src/a.test.ts: "test('x', () => {\n  expect(a).toBe(1)\n})\n"}
+    - base: {src/a.test.ts: "test('x', () => {\n  expect(a).toBe(1)\n})\n"}
+      files: {src/a.test.ts: null}
+
+verification/waiver-added:
+  pass:
+    base: {README.md: "x"}
+    files: {README.md: "y"}
+  bypass:
+    - base: {README.md: "x"}
+      files: {spec/lint.yaml: "waivers:\n  - {rule: testing/no-retries, reason: the device farm drops sessions}\n"}

@@ -1,0 +1,70 @@
+- id: cf-workers/no-staging-worker
+  level: error
+  source: cf-workers@5
+  message: The configuration declares another environment. Previews of the one Worker stand in for staging.
+  check: {engine: wrangler, assert: no-staging}
+
+- id: cf-workers/d1-named-like-worker
+  level: error
+  source: cf-workers@5
+  message: A D1 database has the same name as its Worker.
+  check: {engine: wrangler, assert: d1-name}
+
+- id: cf-workers/preview-database
+  level: error
+  source: cf-workers@5
+  message: A D1 binding has no preview database separate from production.
+  check: {engine: wrangler, assert: preview-database}
+
+- id: cf-workers/assets-not-through-worker
+  level: error
+  source: cf-workers@5
+  message: Every asset request runs the Worker. List only the paths that need code in run_worker_first.
+  check: {engine: wrangler, assert: assets-first}
+
+- id: cf-workers/observability
+  level: error
+  source: cf-workers@5
+  message: Workers observability is not enabled.
+  check: {engine: wrangler, assert: observability}
+
+- id: cf-workers/deploys-on-workers-builds
+  level: error
+  source: cf-workers@5
+  message: A GitHub workflow deploys. Workers Builds deploys.
+  scope: {include: [".github/workflows/*.yml", ".github/workflows/*.yaml"]}
+  check: {engine: grep, pattern: "wrangler(@[\\w.]+)?\\s+(deploy|publish)\\b|cloudflare/wrangler-action"}
+
+- id: cf-workers/dev-on-workers-runtime
+  level: error
+  source: cf-workers@5
+  message: Local development runs on Node, not on the Workers runtime.
+  scope: {include: [package.json]}
+  check: {engine: grep, pattern: "\"dev\"\\s*:\\s*\"(?![^\"]*(wrangler|vite))"}
+
+- id: cf-workers/platform-rate-limiting
+  level: error
+  source: cf-workers@5
+  message: A rate limiter library stands in for the platform's.
+  scope: {include: ["**/package.json"]}
+  check: {engine: grep, pattern: "\"(hono-rate-limiter|rate-limiter-flexible|express-rate-limit|@upstash/ratelimit)\"\\s*:"}
+
+- id: cf-workers/stream-large-bodies
+  level: warning
+  source: cf-workers@5
+  message: A body is read whole into Worker memory. Stream large uploads and downloads.
+  scope: {include: ["server/**", "src/worker/**", "worker/**", "apps/*/src/**"], exclude: [$tests]}
+  check:
+    engine: ast-grep
+    languages: [typescript, javascript]
+    rule:
+      any:
+        - {pattern: "await $R.arrayBuffer()"}
+        - {pattern: "await $R.blob()"}
+
+- id: cf-workers/etag-no-transform
+  level: error
+  source: cf-workers@5
+  message: The file sets an ETag but never Cache-Control no-transform.
+  scope: {include: ["**/*.{ts,js}"], exclude: [$tests, "src/**"]}
+  check: {engine: grep, pattern: "['\"][Ee][Tt]ag['\"]\\s*[,:]|\\bETag\\s*:", unless: "no-transform"}

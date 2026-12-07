@@ -8,24 +8,24 @@
     "hash": "4195fc31bcac336e"
   },
   "backend": {
-    "version": 2,
-    "hash": "c7e91321303ba6f2"
+    "version": 3,
+    "hash": "f3b1a033bed5d746"
   },
   "build": {
-    "version": 6,
-    "hash": "fef559f031513b7a"
+    "version": 7,
+    "hash": "f66b73055d281d67"
   },
   "cf-workers": {
-    "version": 4,
-    "hash": "e6f1bd5d1f8eabba"
+    "version": 5,
+    "hash": "7b70724f4eee6941"
   },
   "client-app": {
     "version": 1,
     "hash": "18b27d7d03778e4f"
   },
   "database": {
-    "version": 1,
-    "hash": "43a76a7cea37e5c0"
+    "version": 2,
+    "hash": "f73b3c1763bccb9f"
   },
   "deploy": {
     "version": 2,
@@ -44,8 +44,8 @@
     "hash": "6e67b3fbd9149a02"
   },
   "frontend": {
-    "version": 2,
-    "hash": "2deb70086052456c"
+    "version": 3,
+    "hash": "b8dbc8a0ae14614d"
   },
   "go-cli": {
     "version": 1,
@@ -56,8 +56,8 @@
     "hash": "008f96f28d19de90"
   },
   "openapi": {
-    "version": 3,
-    "hash": "b679f498b2c2275c"
+    "version": 4,
+    "hash": "031f45ca7ecbff7b"
   },
   "operate": {
     "version": 2,
@@ -68,8 +68,8 @@
     "hash": "1e8bd14f1c36ca38"
   },
   "project": {
-    "version": 7,
-    "hash": "4e9068a6f014109f"
+    "version": 8,
+    "hash": "56a35ffa0043b515"
   },
   "pull-requests": {
     "version": 4,
@@ -92,12 +92,12 @@
     "hash": "1a332d49e4ca8985"
   },
   "testing": {
-    "version": 2,
-    "hash": "6d37a488087cffa1"
+    "version": 5,
+    "hash": "dbcf57e46e11657f"
   },
   "verification": {
-    "version": 9,
-    "hash": "b87af0a5b0620f8e"
+    "version": 10,
+    "hash": "681f8c45d88abb65"
   },
   "versioning": {
     "version": 1,

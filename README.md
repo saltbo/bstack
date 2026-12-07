@@ -12,6 +12,7 @@ Codex, and Pi.
 | `bugfix` | One or more bugs, such as a list of issues. The agent reproduces each, fixes its cause in a PR of its own, then finishes each under autopilot |
 | `xplan` | Coordinator. It settles the requirement, breaks it into docket tasks, has them approved on a review card, delegates each to a worker, then accepts and merges every PR under autopilot |
 | `bstack-worker` | Worker. The xplan leader names it in every brief. It fixes how one change is built or verified and how it is reported |
+| `bstack-lint` | Checker. It holds a repository to its scenarios, its ADRs, and the handbook's checkable decisions, and reports what a change breaks as errors, warnings, and items for a reader to judge |
 | `bstack-writing` | Writing. How AGENTS.md, README.md, skills, and other Markdown are written, and how they are revised by rewriting the sentence at fault rather than adding one |
 
 ## Design
@@ -87,16 +88,18 @@ text, revised, and proved.
 | [bstack-worker/](skills/bstack-worker/SKILL.md) | Worker skill |
 | [bstack-writing/](skills/bstack-writing/SKILL.md) | Writing skill, with a page each for AGENTS.md, README.md, and skills |
 | [.agents/skills/revise-from-evidence/](.agents/skills/revise-from-evidence/SKILL.md) | Project skill for tracing a behavior to its text, revising it, and proving it |
+| [lint/](lint/README.md) | `bstack-lint`, with one rule pack per handbook |
 | [AGENTS.md](AGENTS.md) | What the repository is for, how its text is written, and how it is maintained |
 | `evals/`, `e2e/` | Behavior cases for one skill and for the whole system |
 
 ## Checks
 
-A pre-commit hook runs both checks below before every commit. Enable it once per clone with `pre-commit install`.
+A pre-commit hook runs the first three checks below before every commit. Enable it once per clone with `pre-commit install`.
 
 ```bash
 python3 -B -m unittest discover -s tests -v
 python3 skills/bstack-handbook/scripts/handbook.py check
+uv run --project lint --group dev pytest -q lint/tests
 python3 skills/bstack-handbook/scripts/check_resource_paths.py --profile bep '/orders/{orderId}'
 ```
 

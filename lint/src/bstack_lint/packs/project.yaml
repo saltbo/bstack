@@ -1,0 +1,57 @@
+- id: project/spec-folder
+  level: error
+  source: project@8
+  message: The repository keeps its product behavior in spec/, with the positioning in spec/README.md and scenarios in spec/features.
+  check: {engine: exists, require: [spec/README.md, "spec/features/**/*.feature"]}
+
+- id: project/adr-folder
+  level: error
+  source: project@8
+  message: The repository keeps its architecture decisions in docs/adr/.
+  check: {engine: exists, require: [docs/adr]}
+
+- id: project/ui-records
+  level: error
+  source: project@8
+  message: A product with a user interface has UX.md and DESIGN.md at the repository root.
+  check: {engine: exists, when: ["**/*.tsx", "**/*.vue", "**/*.svelte"], require: [UX.md, DESIGN.md]}
+
+- id: project/pre-commit-hook
+  level: error
+  source: project@8
+  always: true
+  message: The repository has a pre-commit hook that runs bstack-lint.
+  fix: Add the hook with the command in the project handbook, in the hook file itself rather than behind a script.
+  scope: {include: [.husky/pre-commit, lefthook.yml, lefthook.yaml, .lefthook.yml, .pre-commit-config.yaml, .githooks/pre-commit]}
+  check: {engine: grep, require: true, pattern: "bstack-lint"}
+
+- id: project/nothing-personal
+  level: error
+  source: project@8
+  message: A path from someone's own machine is in the repository.
+  scope: {exclude: ["**/*.lock", "**/pnpm-lock.yaml", "**/package-lock.json", "**/go.sum", $tests, "**/fixtures/**"]}
+  check: {engine: grep, pattern: "/Users/[A-Za-z][\\w.-]*/"}
+
+- id: project/adr-numbering
+  level: error
+  source: project@8
+  message: Each ADR has its own number.
+  check: {engine: adr, assert: numbering}
+
+- id: project/adr-sections
+  level: error
+  source: project@8
+  message: An ADR has a Status and the sections Context, Decision, and Consequences.
+  check: {engine: adr, assert: sections}
+
+- id: project/adr-cites-rule
+  level: error
+  source: project@8
+  message: "Each decision point names the rule that enforces it as [rule: id]. A point no rule can hold is behavior for spec/features or a step for the PR."
+  check: {engine: adr, assert: cites-rule}
+
+- id: project/adr-holds-only-decisions
+  level: error
+  source: project@8
+  message: An ADR holds decisions and their reasons only.
+  check: {engine: adr, assert: only-decisions}

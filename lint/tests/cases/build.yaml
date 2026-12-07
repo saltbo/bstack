@@ -1,0 +1,43 @@
+build/no-prose-comments:
+  pass:
+    spec/features/a.feature: "Feature: A\n  @notes/save\n  Scenario: s\n    Given x\n"
+    spec/rules/app.yaml: "- {id: app/one, level: error, source: s, message: m, check: {engine: grep, pattern: zzz}}\n"
+    src/a.ts: |
+      // SPDX-License-Identifier: MIT
+      import { x } from './x' // [spec: notes/save]
+      // biome-ignore lint/suspicious/noExplicitAny: the SDK has no types
+      export function save(n: any) {
+        // @ts-expect-error the SDK types lag the API
+        x(n)
+        // [rule: app/one]
+        // workaround: https://github.com/acme/sdk/issues/12
+        return n
+      }
+    pkg/a.go: |
+      //go:build linux
+
+      package a
+
+      //go:generate stringer -type=Kind
+      type Kind int
+    tools/a.py: "#!/usr/bin/env python3\nimport os  # noqa: F401\n"
+  bypass:
+    - {src/a.ts: "// Saves the note so the member sees it again.\nexport function save() {}\n"}
+    - {src/a.ts: "export function save() {\n  // a member whose notes were all refused is not followed\n  return 1\n}\n"}
+    - {src/a.ts: "/**\n * The notes module.\n */\nimport { x } from './x'\n"}
+    - {src/a.tsx: "export const A = () => <div>{/* the empty state */}</div>\n"}
+    - {src/a.ts: "// [spec: notes/save] and also it saves twice\nexport const a = 1\n"}
+    - {src/a.ts: "// [spec: notes/gone]\nexport const a = 1\n"}
+    - {src/a.ts: "// workaround: see the SDK bug\nexport const a = 1\n"}
+    - {pkg/a.go: "package a\n\n// Kind says what a download is.\ntype Kind int\n"}
+    - {tools/a.py: "def f():\n    # retry because the API is flaky\n    return 1\n"}
+
+build/no-debugger:
+  pass: {src/a.ts: "export const debug = () => console.debug('x')\n"}
+  bypass:
+    - {src/a.ts: "export function f() { debugger; return 1 }\n"}
+
+build/no-fallbacks:
+  pass: {README.md: "x"}
+  bypass:
+    - {src/a.ts: "export const a = 1\n"}

@@ -12,3 +12,13 @@ repos:
         entry: python3 -B -m unittest discover -s tests
         language: system
         pass_filenames: false
+      - id: lint-tests
+        name: bstack-lint tests
+        entry: uv run --project lint --group dev pytest -q lint/tests
+        language: system
+        pass_filenames: false
+      - id: bstack-lint
+        name: bstack-lint
+        entry: uv run --project lint bstack-lint
+        language: system
+        pass_filenames: false

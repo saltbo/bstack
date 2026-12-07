@@ -1,0 +1,96 @@
+- id: database/migrations-apply
+  level: error
+  source: database@2
+  message: The migrations do not apply in order.
+  check: {engine: schema, assert: applies}
+
+- id: database/table-names
+  level: error
+  source: database@2
+  message: A table is a plural snake_case noun.
+  check: {engine: schema, assert: table-names}
+
+- id: database/implementation-names
+  level: warning
+  source: database@2
+  message: The table name carries an implementation detail.
+  check: {engine: schema, assert: implementation-names}
+
+- id: database/child-prefix
+  level: warning
+  source: database@2
+  message: A child table is named after its parent.
+  check: {engine: schema, assert: child-prefix}
+
+- id: database/column-names
+  level: error
+  source: database@2
+  message: Column naming.
+  check: {engine: schema, assert: column-names}
+
+- id: database/uuid-ids
+  level: error
+  source: database@2
+  message: The id is a database sequence.
+  check: {engine: schema, assert: ids}
+
+- id: database/instants
+  level: error
+  source: database@2
+  message: The instant is not stored as integer milliseconds.
+  check: {engine: schema, assert: instants}
+
+- id: database/timestamps
+  level: error
+  source: database@2
+  message: Every table has created_at, updated_at, and deleted_at.
+  check: {engine: schema, assert: timestamps}
+
+- id: database/live-unique
+  level: error
+  source: database@2
+  message: A unique constraint on a soft-deleted table is a partial index on deleted_at IS NULL.
+  check: {engine: schema, assert: live-unique}
+
+- id: database/no-deleted-status
+  level: error
+  source: database@2
+  message: Deletion is deleted_at, not a status.
+  check: {engine: schema, assert: status}
+
+- id: database/foreign-keys
+  level: error
+  source: database@2
+  message: Every reference is a declared foreign key with ON DELETE.
+  check: {engine: schema, assert: foreign-keys}
+
+- id: database/redundant-indexes
+  level: error
+  source: database@2
+  message: An index repeats another.
+  check: {engine: schema, assert: redundant-indexes}
+
+- id: database/low-cardinality-indexes
+  level: warning
+  source: database@2
+  message: An index on a low-cardinality column alone rarely serves a query.
+  check: {engine: schema, assert: low-cardinality-indexes}
+
+- id: database/secrets-encrypted
+  level: error
+  source: database@2
+  message: A secret is stored without saying it is encrypted.
+  check: {engine: schema, assert: secrets}
+
+- id: database/enum-checks
+  level: warning
+  source: database@2
+  message: An enum column has its values enforced by a CHECK.
+  check: {engine: schema, assert: enum-checks}
+
+- id: database/one-entity-one-lifecycle
+  level: warning
+  source: database@2
+  message: Does each new table hold one entity with one lifecycle and one source of truth for each fact, reusing an existing structure where one fits?
+  scope: {include: ["**/migrations/**", "**/drizzle/**", "**/db/schema/**", "**/schema.ts"]}
+  check: {engine: judge}

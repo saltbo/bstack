@@ -1,0 +1,228 @@
+testing/feature-parses:
+  pass: {spec/features/a.feature: "Feature: A\n  @a/b @api\n  Scenario: s\n    Given x\n    When y\n    Then z\n"}
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n  Scenario: s\n    Given x\n  Feature: again\n"}
+
+testing/scenario-has-one-id:
+  pass: {spec/features/a.feature: "Feature: A\n  @a/b @api\n  Scenario: s\n    Given x\n"}
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n  @api\n  Scenario: s\n    Given x\n"}
+    - {spec/features/a.feature: "Feature: A\n  @a/b @a/c\n  Scenario: s\n    Given x\n"}
+    - {spec/features/a.feature: "Feature: A\n  @A/B\n  Scenario: s\n    Given x\n"}
+
+testing/scenario-id-unique:
+  pass: {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n  @a/c\n  Scenario: t\n    Given x\n"}
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n", spec/features/b.feature: "Feature: B\n  @a/b\n  Scenario: t\n    Given x\n"}
+
+testing/scenario-product-language:
+  pass: {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given a signed-in member\n    When they save a note\n    Then it is listed\n"}
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    When the client sends POST /api/notes\n"}
+    - {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Then the element with data-testid save is hidden\n"}
+    - {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given the mocked mailer\n"}
+
+testing/scenario-no-tables:
+  pass: {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n"}
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given these notes\n      | title |\n      | a     |\n"}
+    - {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given this body\n      \"\"\"\n      x\n      \"\"\"\n"}
+    - {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario Outline: s\n    Given <n>\n    Examples:\n      | n |\n      | 1 |\n"}
+
+testing/scenario-proved:
+  pass:
+    spec/features/a.feature: "Feature: A\n  Rule: r\n    @a/b\n    Scenario: s\n      Given x\n"
+    server/a.test.ts: "test('[spec: a/b] s', () => {})\n"
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n", server/a.ts: "// [spec: a/b]\n"}
+    - {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n", server/a.test.ts: "test('a/b', () => {})\n"}
+
+testing/spec-reference-known:
+  pass:
+    spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n"
+    server/a.test.ts: "test('[spec: a/b] s', () => {})\n"
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n", server/a.test.ts: "test('[spec: a/b, a/gone] s', () => {})\n"}
+
+testing/scenario-one-layer:
+  config: {layers: {api: ["server/api-tests/**"], e2e: ["e2e/**"]}}
+  pass: {spec/features/a.feature: "Feature: A\n  @a/b @api\n  Scenario: s\n    Given x\n"}
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n"}
+    - {spec/features/a.feature: "Feature: A\n  @a/b @api @e2e\n  Scenario: s\n    Given x\n"}
+
+testing/proved-at-its-layer:
+  config: {layers: {api: ["server/api-tests/**"], e2e: ["e2e/**"]}}
+  pass:
+    spec/features/a.feature: "Feature: A\n  @a/b @api\n  Scenario: s\n    Given x\n"
+    server/api-tests/a.test.ts: "test('[spec: a/b]', () => {})\n"
+  bypass:
+    - spec/features/a.feature: "Feature: A\n  @a/b @api\n  Scenario: s\n    Given x\n"
+      server/api-tests/a.test.ts: "test('[spec: a/b]', () => {})\n"
+      e2e/a.spec.ts: "test('[spec: a/b]', () => {})\n"
+
+testing/layer-budget:
+  config: {layers: {e2e: ["e2e/**"]}, budget: {e2e: 1}}
+  pass: {spec/features/a.feature: "Feature: A\n  @a/b @e2e\n  Scenario: s\n    Given x\n"}
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n  @a/b @e2e\n  Scenario: s\n    Given x\n  @a/c @e2e\n  Scenario: t\n    Given x\n"}
+
+testing/costly-case-proves-a-scenario:
+  config: {layers: {api: ["server/api/**"], usecase: ["server/**"], e2e: ["e2e/**"]}}
+  pass:
+    server/api/a.test.ts: "it('creates a share [spec: shares/create]', () => {})\nit('lists shares', () => {\n  // [spec: shares/list]\n})\n"
+    server/a.test.ts: "it('computes a price', () => {})\n"
+    e2e/a_test.go: "package e2e\n\n// [spec: shares/create]\nfunc TestCreate(t *testing.T) {}\n"
+    e2e/b.spec.ts: "test.describe('Shop', () => {\n  test.beforeEach(async () => {})\n  test('buys [spec: shop/buy]', async () => {})\n  test.skip('later [spec: shop/later]', async () => {})\n})\n"
+  bypass:
+    - {server/api/a.test.ts: "it('creates a share [spec: shares/create]', () => {})\nit('rejects a bad name', () => {})\n"}
+    - {e2e/a.spec.ts: "test.describe('x', () => {\n  test('buys', async () => {})\n})\n"}
+    - {e2e/a_test.go: "package e2e\n\nfunc TestCreate(t *testing.T) {}\n"}
+
+testing/pyramid-shape:
+  config: {layers: {usecase: ["server/**"], api: ["api/**"]}, pyramid: {order: [[usecase, api]]}}
+  pass:
+    server/a.test.ts: "it('a', () => {})\nit('b', () => {})\n"
+    api/a.test.ts: "it('c [spec: a/b]', () => {})\n"
+  bypass:
+    - server/a.test.ts: "it('a', () => {})\n"
+      api/a.test.ts: "it('c', () => {})\nit('d', () => {})\n"
+
+testing/check-tested-once:
+  config: {pyramid: {repeated: 2}}
+  pass:
+    src/a.test.ts: "it('returns 401 without auth', () => {})\n"
+    src/b.test.ts: "it('returns 401 without auth [spec: a/b]', () => {})\nit('ok', () => {})\n"
+    src/c.test.ts: "it('ok', () => {})\n"
+  bypass:
+    - src/a.test.ts: "it('returns 401 without auth', () => {})\n"
+      src/b.test.ts: "it('Returns 401 without auth [spec: a/b]', () => {})\n"
+      src/c.test.ts: "describe('x', () => {\n  it(\"returns 401 without auth\", () => {})\n})\n"
+
+testing/case-within-its-time:
+  config: {layers: {e2e: ["e2e/**"]}, pyramid: {reports: ["reports/*.xml"], seconds: {e2e: 10, default: 1}}}
+  pass:
+    reports/junit.xml: "<testsuites><testsuite><testcase classname=\"e2e/a.spec.ts\" name=\"buys\" time=\"8\"/><testcase classname=\"src/a.test.ts\" name=\"x\" time=\"0.2\"/></testsuite></testsuites>\n"
+  bypass:
+    - {reports/junit.xml: "<testsuites><testsuite><testcase classname=\"src/a.test.ts\" name=\"x\" time=\"3\"/></testsuite></testsuites>\n"}
+    - {reports/junit.xml: "<testsuites><testsuite><testcase file=\"e2e/a.spec.ts\" name=\"buys\" time=\"12.5\"/></testsuite></testsuites>\n"}
+
+testing/no-skip-or-focus:
+  pass: {src/a.test.ts: "describe('x', () => { it('y', () => {}) })\nconst skip = list.skip(1)\n"}
+  bypass:
+    - {src/a.test.ts: "it.skip('y', () => {})\n"}
+    - {src/a.test.tsx: "describe.only('x', () => {})\n"}
+    - {e2e/a.spec.ts: "test.skip(true, 'flaky')\n"}
+    - {src/a.test.ts: "it.skip.each([1])('y', () => {})\n"}
+    - {src/a.test.js: "fit('y', () => {})\n"}
+
+testing/no-skip-go:
+  pass: {pkg/a_test.go: "package a\n\nfunc TestA(t *testing.T) { t.Parallel() }\n"}
+  bypass:
+    - {pkg/a_test.go: "package a\n\nfunc TestA(t *testing.T) { t.Skip(\"later\") }\n"}
+    - {pkg/a_test.go: "package a\n\nfunc TestA(t *testing.T) { t.SkipNow() }\n"}
+
+testing/no-fixed-sleep:
+  pass: {e2e/a.spec.ts: "await expect(page.getByText('Saved')).toBeVisible()\n"}
+  bypass:
+    - {e2e/a.spec.ts: "await page.waitForTimeout(500)\n"}
+
+testing/no-fixed-sleep-go:
+  pass: {pkg/a_test.go: "package a\n\nfunc TestA(t *testing.T) { <-done }\n"}
+  bypass:
+    - {pkg/a_test.go: "package a\n\nfunc TestA(t *testing.T) { time.Sleep(time.Second) }\n"}
+
+testing/no-retries:
+  pass: {playwright.config.ts: "export default { retries: 0 }\n"}
+  bypass:
+    - {playwright.config.ts: "export default { retries: process.env.CI ? 2 : 0, x: { retries: 2 } }\n"}
+    - {vitest.config.ts: "export default { test: { retry: 3 } }\n"}
+
+testing/no-coverage-target:
+  pass: {vitest.config.ts: "export default { test: { coverage: { provider: 'v8' } } }\n"}
+  bypass:
+    - {vitest.config.ts: "export default { test: { coverage: { thresholds: { lines: 90 } } } }\n"}
+    - {package.json: "{\"jest\": {\"coverageThreshold\": {}}}\n"}
+
+testing/script-names:
+  pass: {package.json: "{\"scripts\": {\"test\": \"vitest run\", \"test:e2e\": \"playwright test\"}}\n"}
+  bypass:
+    - {package.json: "{\"scripts\": {\"test\": \"vitest run\", \"test:unit\": \"vitest run\"}}\n"}
+
+testing/gate-runs-bstack-lint:
+  pass: {.github/workflows/ci.yml: "steps:\n  - run: uvx --from bstack-lint bstack-lint --base origin/main\n"}
+  bypass:
+    - {.github/workflows/ci.yml: "steps:\n  - run: pnpm test\n"}
+
+testing/e2e-parallel:
+  pass: {playwright.config.ts: "export default defineConfig({ fullyParallel: true, workers: process.env.CI ? 4 : undefined, timeout: 1 })\n"}
+  bypass:
+    - {playwright.config.ts: "export default defineConfig({ workers: 1 })\n", .github/workflows/ci.yml: "run: pnpm e2e --shard=1/4\n"}
+    - {playwright.config.ts: "export default defineConfig({ fullyParallel: false, workers: 4 })\n"}
+    - {playwright.config.ts: "export default defineConfig({ workers: process.env.CI ? 1 : undefined })\n"}
+
+x-login: &login
+  e2e/helpers.ts: "export async function signIn(page) {\n  await page.getByLabel('Password').fill('x')\n}\n"
+  e2e/auth.spec.ts: "test('signs in', async ({ page }) => { await signIn(page) })\n"
+
+testing/e2e-sign-in-once:
+  pass:
+    <<: *login
+    e2e/files.spec.ts: "test('lists files', async ({ page }) => { await page.goto('/') })\n"
+  bypass:
+    - <<: *login
+      e2e/files.spec.ts: "test('lists files', async ({ page }) => { await signIn(page) })\n"
+    - <<: *login
+      e2e/files.spec.ts: "test('lists files', async ({ page }) => {\n  await page.fill('#password', 'x')\n})\n"
+
+testing/e2e-case-size:
+  config: {e2e: {max_lines: 4, max_pages: 1}}
+  pass: {e2e/a.spec.ts: "test('buys', async ({ page }) => {\n  await page.goto('/')\n})\n"}
+  bypass:
+    - {e2e/a.spec.ts: "test('buys', async ({ page }) => {\n  await page.goto('/')\n  a()\n  b()\n  c()\n})\n"}
+    - {e2e/a.spec.ts: "test('buys', async ({ page }) => {\n  await page.goto('/')\n  await page.goto('/cart')\n})\n"}
+
+testing/e2e-against-build:
+  pass:
+    package.json: '{"scripts": {"build": "vite build", "preview": "vite preview --port 4173", "dev": "vite dev"}}'
+    playwright.config.ts: "export default { webServer: { command: 'pnpm build && pnpm preview', port: 4173 } }\n"
+  bypass:
+    - package.json: '{"scripts": {"dev": "vite dev"}}'
+      playwright.config.ts: "export default { webServer: { command: 'pnpm dev', port: 5173 } }\n"
+    - {playwright.config.ts: "export default { webServer: [{ command: `node node_modules/vite/bin/vite.js --port 5185`, port: 5185 }] }\n"}
+    - {playwright.config.ts: "export default { webServer: { command: \"next dev -p 3000\" } }\n"}
+
+testing/e2e-timing-report:
+  pass: {playwright.config.ts: "export default { reporter: [['list'], ['junit', { outputFile: 'reports/e2e.xml' }]] }\n"}
+  bypass:
+    - {playwright.config.ts: "export default { reporter: process.env.CI ? 'github' : 'list' }\n"}
+
+x-stryker: &stryker
+  config: {mutation: {reports: ["reports/mutation/*.json"]}, layers: {unit: ["src/**"], api: ["api/**"]}, pyramid: {order: [[unit, api]]}}
+
+testing/mutant-survives:
+  <<: *stryker
+  pass:
+    src/a.ts: "export const a = (x) => x > 1\n"
+    reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "mutatorName": "EqualityOperator", "replacement": "x >= 1", "status": "Killed", "location": {"start": {"line": 1, "column": 28}}, "killedBy": ["t0"], "coveredBy": ["t0"]}]}}}'
+  bypass:
+    - src/a.ts: "export const a = (x) => x > 1\n"
+      reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "mutatorName": "EqualityOperator", "replacement": "x >= 1", "status": "Survived", "location": {"start": {"line": 1, "column": 28}}, "coveredBy": ["t0"]}]}}}'
+    - pkg/a.go: "package pkg\n"
+      reports/mutation/g.json: '{"files": [{"file_name": "pkg/a.go", "mutations": [{"line": 1, "column": 1, "type": "CONDITIONALS_NEGATION", "status": "LIVED"}]}]}'
+
+
+
+testing/test-checks-nothing:
+  config: {mutation: {reports: ["reports/mutation/*.json"], min_covered: 1}}
+  pass:
+    reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "status": "Killed", "location": {"start": {"line": 1}}, "killedBy": ["t0"], "coveredBy": ["t0"]}, {"id": "1", "status": "Killed", "location": {"start": {"line": 1}}, "killedBy": ["t1"], "coveredBy": ["t1"]}]}}, "testFiles": {"src/a.test.ts": {"tests": [{"id": "t0", "name": "a"}, {"id": "t1", "name": "b"}]}}}'
+  bypass:
+    - reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "status": "Killed", "location": {"start": {"line": 1}}, "killedBy": ["t0"], "coveredBy": ["t0", "t1"]}]}}, "testFiles": {"src/a.test.ts": {"tests": [{"id": "t0", "name": "a"}, {"id": "t1", "name": "b"}]}}}'
+
+testing/test-adds-nothing:
+  <<: *stryker
+  pass:
+    reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "status": "Killed", "location": {"start": {"line": 1}}, "killedBy": ["t0"], "coveredBy": ["t0", "t1"]}, {"id": "1", "status": "Killed", "location": {"start": {"line": 2}}, "killedBy": ["t1"], "coveredBy": ["t1"]}]}}, "testFiles": {"src/a.test.ts": {"tests": [{"id": "t0", "name": "a"}]}, "api/a.test.ts": {"tests": [{"id": "t1", "name": "b"}]}}}'
+  bypass:
+    - reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "status": "Killed", "location": {"start": {"line": 1}}, "killedBy": ["t0", "t1"], "coveredBy": ["t0", "t1"]}]}}, "testFiles": {"src/a.test.ts": {"tests": [{"id": "t0", "name": "a"}]}, "api/a.test.ts": {"tests": [{"id": "t1", "name": "b"}]}}}'

@@ -1,0 +1,126 @@
+- id: openapi/segments
+  level: error
+  source: openapi@4
+  message: A literal path segment is lowercase kebab-case and a path parameter lowerCamelCase.
+  check: {engine: openapi, assert: segments}
+
+- id: openapi/plural-collections
+  level: warning
+  source: openapi@4
+  message: A collection segment is a plural noun.
+  check: {engine: openapi, assert: plural-collections}
+
+- id: openapi/query-names
+  level: error
+  source: openapi@4
+  message: A query parameter is lowerCamelCase and names no action or version.
+  check: {engine: openapi, assert: query-names}
+
+- id: openapi/property-names
+  level: error
+  source: openapi@4
+  message: A JSON property is lowerCamelCase.
+  check: {engine: openapi, assert: property-names}
+
+- id: openapi/canonical-uri
+  level: error
+  source: openapi@4
+  message: A path names no role, client, or the current user other than /account.
+  check: {engine: openapi, assert: canonical}
+
+- id: openapi/no-verbs
+  level: error
+  source: openapi@4
+  message: A path segment is a verb. Model the action as a noun resource.
+  check: {engine: openapi, assert: no-verbs}
+
+- id: openapi/create
+  level: error
+  source: openapi@4
+  message: A create answers 201 with Location.
+  check: {engine: openapi, assert: create}
+
+- id: openapi/delete
+  level: error
+  source: openapi@4
+  message: A delete answers 204 and nothing else that succeeds.
+  check: {engine: openapi, assert: delete}
+
+- id: openapi/merge-patch
+  level: error
+  source: openapi@4
+  message: PATCH takes application/merge-patch+json only.
+  check: {engine: openapi, assert: merge-patch}
+
+- id: openapi/unauthorized-challenge
+  level: error
+  source: openapi@4
+  message: A 401 carries WWW-Authenticate.
+  check: {engine: openapi, assert: unauthorized-challenge}
+
+- id: openapi/problem-json
+  level: error
+  source: openapi@4
+  message: An error is application/problem+json.
+  check: {engine: openapi, assert: problem-json}
+
+- id: openapi/problem-no-code
+  level: error
+  source: openapi@4
+  message: A problem has no code field; its type is its identity.
+  check: {engine: openapi, assert: problem-no-code}
+
+- id: openapi/collection-envelope
+  level: error
+  source: openapi@4
+  message: A collection returns {items, pagination}.
+  check: {engine: openapi, assert: collection-envelope}
+
+- id: openapi/order-by
+  level: error
+  source: openapi@4
+  message: Sorting is the orderBy parameter.
+  check: {engine: openapi, assert: order-by}
+
+- id: openapi/preconditions
+  level: error
+  source: openapi@4
+  message: A mutable resource returns ETag and its changes take If-Match.
+  check: {engine: openapi, assert: preconditions}
+
+- id: openapi/no-version-in-uri
+  level: error
+  source: openapi@4
+  message: A path carries a version.
+  check: {engine: openapi, assert: no-version}
+
+- id: openapi/no-generic-operations
+  level: error
+  source: openapi@4
+  message: Long-running work is a job resource named for its domain, not /operations.
+  check: {engine: openapi, assert: no-generic-operations}
+
+- id: openapi/security
+  level: error
+  source: openapi@4
+  message: The operation declares no security.
+  check: {engine: openapi, assert: security}
+
+- id: openapi/operation-id
+  level: error
+  source: openapi@4
+  message: The operationId is list, get, create, replace, update, or delete plus the resource, and unique.
+  check: {engine: openapi, assert: operation-id}
+
+- id: openapi/request-id
+  level: error
+  source: openapi@4
+  message: Every response returns Request-Id.
+  check: {engine: openapi, assert: request-id}
+
+- id: openapi/nest-only-dependents
+  level: warning
+  source: openapi@4
+  message: Does every nested resource lack a life outside its parent, and every resource with its own lifecycle have a top-level URI?
+  scope: {include: ["**/openapi*.{json,yaml,yml}", "**/routes/**", "**/http/**"], exclude: [$tests]}
+  check: {engine: judge}

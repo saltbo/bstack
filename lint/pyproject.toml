@@ -1,0 +1,24 @@
+[project]
+name = "bstack-lint"
+version = "0.1.0"
+description = "Checks a repository against its spec, its ADRs, and the bstack handbook"
+requires-python = ">=3.11"
+dependencies = [
+  "ast-grep-py>=0.39",
+  "gherkin-official>=29",
+  "pyyaml>=6",
+  "sqlglot>=25",
+]
+
+[project.scripts]
+bstack-lint = "bstack_lint.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bstack_lint"]
+
+[dependency-groups]
+dev = ["pytest>=8"]

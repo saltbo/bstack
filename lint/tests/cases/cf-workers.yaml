@@ -1,0 +1,70 @@
+x-good: &good
+  wrangler.toml: |
+    name = "acme-notes"
+    [observability]
+    enabled = true
+    [assets]
+    directory = "dist"
+    run_worker_first = ["/api/*"]
+    [[d1_databases]]
+    binding = "DB"
+    database_name = "acme-notes"
+    database_id = "a"
+    preview_database_id = "b"
+  package.json: '{"scripts": {"dev": "vite", "test": "vitest run"}}'
+  .github/workflows/ci.yml: "steps:\n  - run: pnpm test\n"
+  server/files.ts: "export const get = (o) => new Response(o.body, { headers: { ETag: o.etag, 'Cache-Control': 'private, no-transform' } })\n"
+
+cf-workers/no-staging-worker:
+  pass: *good
+  bypass:
+    - {wrangler.toml: "name = \"acme-notes\"\n[env.staging]\nname = \"acme-notes-staging\"\n"}
+    - {wrangler.jsonc: "{\n  // the main worker\n  \"name\": \"acme-notes\",\n  \"env\": {\"dev\": {}},\n}\n"}
+
+cf-workers/d1-named-like-worker:
+  pass: *good
+  bypass:
+    - {wrangler.toml: "name = \"acme-notes\"\n[[d1_databases]]\nbinding = \"DB\"\ndatabase_name = \"notes-db\"\n"}
+
+cf-workers/preview-database:
+  pass: *good
+  bypass:
+    - {wrangler.toml: "name = \"acme-notes\"\n[[d1_databases]]\nbinding = \"DB\"\ndatabase_name = \"acme-notes\"\ndatabase_id = \"a\"\n"}
+    - {wrangler.toml: "name = \"acme-notes\"\n[[d1_databases]]\nbinding = \"DB\"\ndatabase_id = \"a\"\npreview_database_id = \"a\"\n"}
+
+cf-workers/assets-not-through-worker:
+  pass: *good
+  bypass:
+    - {wrangler.toml: "name = \"acme-notes\"\n[assets]\ndirectory = \"dist\"\nrun_worker_first = true\n"}
+
+cf-workers/observability:
+  pass: *good
+  bypass:
+    - {wrangler.toml: "name = \"acme-notes\"\n"}
+
+cf-workers/deploys-on-workers-builds:
+  pass: *good
+  bypass:
+    - {.github/workflows/deploy.yml: "steps:\n  - run: npx wrangler deploy\n"}
+    - {.github/workflows/deploy.yml: "steps:\n  - uses: cloudflare/wrangler-action@v3\n"}
+
+cf-workers/dev-on-workers-runtime:
+  pass: *good
+  bypass:
+    - {package.json: '{"scripts": {"dev": "tsx watch server/node.ts"}}'}
+
+cf-workers/platform-rate-limiting:
+  pass: *good
+  bypass:
+    - {package.json: '{"dependencies": {"hono-rate-limiter": "0.4"}}'}
+
+cf-workers/stream-large-bodies:
+  pass: *good
+  bypass:
+    - {server/upload.ts: "export async function put(req) { const bytes = await req.arrayBuffer(); return bytes }\n"}
+
+cf-workers/etag-no-transform:
+  pass: *good
+  bypass:
+    - {server/files.ts: "export const get = (o) => new Response(o.body, { headers: { ETag: o.etag } })\n"}
+    - {server/files.ts: "export const get = (h, o) => h.set('ETag', o.etag)\n"}

@@ -3,3 +3,5 @@
 *.pyc
 e2e/results/
 evals/results/
+**/.venv/
+**/.pytest_cache/
