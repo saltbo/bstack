@@ -554,3 +554,17 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: zpan ran its end-to-end suite one case at a time on four machines, both projects signed in through the form in every spec and kept no case timings, and nothing measured whether a test catches bugs.
 - Expect: bstack-lint names the serial suite, form sign-ins, long cases, development servers, and missing timing reports, and reads mutation reports to name surviving mutants and tests that catch nothing or nothing new.
 - Outcome: pending
+
+## project@9 (2026-12-06)
+
+- Source: Saltbo, session of 2026-12-06, on how ADRs and feature files are written, with a survey of airkino, zpan, nexora, keel, and zigloo
+- Saw: ADRs held behavior and HTTP operations (zpan 0026), a dropped product capability with its migration list (airkino 0023), and repeated numbers (airkino 0015, 0018), because nothing said which choices earn an ADR.
+- Expect: An ADR is written only for a choice between credible options that later work would otherwise reverse; behavior, a change of scope, cross-project choices, and steps go to their own places.
+- Outcome: pending
+
+## testing@6 (2026-12-06)
+
+- Source: Saltbo, session of 2026-12-06, on how ADRs and feature files are written, with a survey of airkino, zpan, nexora, keel, and zigloo
+- Saw: Feature files were flat however large (nexora catalog 146 scenarios), split by surface or role (community-ui, teams-admin), named in two cases, and held scenarios named after pages with 15 outcomes, because nothing said what a file or a scenario holds.
+- Expect: One kebab-case file per capability, edited in place as behavior changes, a folder past 30 scenarios, and one behavior per scenario named for its rule, with lint holding the countable parts.
+- Outcome: pending

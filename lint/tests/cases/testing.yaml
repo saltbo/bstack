@@ -226,3 +226,36 @@ testing/test-adds-nothing:
     reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "status": "Killed", "location": {"start": {"line": 1}}, "killedBy": ["t0"], "coveredBy": ["t0", "t1"]}, {"id": "1", "status": "Killed", "location": {"start": {"line": 2}}, "killedBy": ["t1"], "coveredBy": ["t1"]}]}}, "testFiles": {"src/a.test.ts": {"tests": [{"id": "t0", "name": "a"}]}, "api/a.test.ts": {"tests": [{"id": "t1", "name": "b"}]}}}'
   bypass:
     - reports/mutation/m.json: '{"files": {"src/a.ts": {"mutants": [{"id": "0", "status": "Killed", "location": {"start": {"line": 1}}, "killedBy": ["t0", "t1"], "coveredBy": ["t0", "t1"]}]}}, "testFiles": {"src/a.test.ts": {"tests": [{"id": "t0", "name": "a"}]}, "api/a.test.ts": {"tests": [{"id": "t1", "name": "b"}]}}}'
+
+testing/scenario-area-is-file:
+  pass:
+    spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n"
+    spec/features/music/requests.feature: "Feature: R\n  @music/requests/b\n  Scenario: s\n    Given x\n"
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n  @other/b\n  Scenario: s\n    Given x\n"}
+    - {spec/features/music/requests.feature: "Feature: R\n  @music/b\n  Scenario: s\n    Given x\n"}
+
+testing/scenario-one-behavior:
+  pass: {src/a.ts: "x"}
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n  @a/home-page\n  Scenario: home page\n    Given x\n"}
+
+testing/feature-file-name:
+  pass:
+    spec/features/download-nodes.feature: "Feature: A\n"
+    spec/features/music/requests.feature: "Feature: R\n"
+  bypass:
+    - {spec/features/community-ui.feature: "Feature: A\n"}
+    - {spec/features/teams-admin.feature: "Feature: A\n"}
+    - {spec/features/app_settings.feature: "Feature: A\n"}
+    - {spec/features/Admin/users.feature: "Feature: A\n"}
+
+testing/feature-split-at-30:
+  pass: {spec/features/a.feature: "Feature: A\n  @a/b\n  Scenario: s\n    Given x\n"}
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n  @a/s0\n  Scenario: s0\n    Given x\n  @a/s1\n  Scenario: s1\n    Given x\n  @a/s2\n  Scenario: s2\n    Given x\n  @a/s3\n  Scenario: s3\n    Given x\n  @a/s4\n  Scenario: s4\n    Given x\n  @a/s5\n  Scenario: s5\n    Given x\n  @a/s6\n  Scenario: s6\n    Given x\n  @a/s7\n  Scenario: s7\n    Given x\n  @a/s8\n  Scenario: s8\n    Given x\n  @a/s9\n  Scenario: s9\n    Given x\n  @a/s10\n  Scenario: s10\n    Given x\n  @a/s11\n  Scenario: s11\n    Given x\n  @a/s12\n  Scenario: s12\n    Given x\n  @a/s13\n  Scenario: s13\n    Given x\n  @a/s14\n  Scenario: s14\n    Given x\n  @a/s15\n  Scenario: s15\n    Given x\n  @a/s16\n  Scenario: s16\n    Given x\n  @a/s17\n  Scenario: s17\n    Given x\n  @a/s18\n  Scenario: s18\n    Given x\n  @a/s19\n  Scenario: s19\n    Given x\n  @a/s20\n  Scenario: s20\n    Given x\n  @a/s21\n  Scenario: s21\n    Given x\n  @a/s22\n  Scenario: s22\n    Given x\n  @a/s23\n  Scenario: s23\n    Given x\n  @a/s24\n  Scenario: s24\n    Given x\n  @a/s25\n  Scenario: s25\n    Given x\n  @a/s26\n  Scenario: s26\n    Given x\n  @a/s27\n  Scenario: s27\n    Given x\n  @a/s28\n  Scenario: s28\n    Given x\n  @a/s29\n  Scenario: s29\n    Given x\n  @a/s30\n  Scenario: s30\n    Given x\n"}
+
+testing/feature-file-per-capability:
+  pass: {src/a.ts: "x"}
+  bypass:
+    - {spec/features/a.feature: "Feature: A\n"}

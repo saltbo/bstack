@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from gherkin.errors import CompositeParserException
 from gherkin.parser import Parser
 
-ID_TAG = re.compile(r"^@([a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9-]*)$")
+ID_TAG = re.compile(r"^@((?:[a-z0-9][a-z0-9-]*/)+[a-z0-9][a-z0-9-]*)$")
 
 
 @dataclass

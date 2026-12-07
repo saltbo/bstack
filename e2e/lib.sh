@@ -50,3 +50,18 @@ clone_main() {
 
 # Whether the session's final report mentions a pattern, case-insensitively.
 report_mentions() { grep -qiE "$1" "$FINAL"; }
+
+# The scenarios in a clone are laid out as testing says: files named for a capability in kebab-case, and ids
+# that start with their file's path. The ADRs the work added are printed, for a reader to judge as choices.
+check_spec_shape() {
+  local dir=$1 features=spec/features config out
+  [ -d "$dir/spec/features" ] || features=spec
+  config=$(mktemp)
+  printf 'packs: [testing]\nfeatures: %s\n' "$features" > "$config"
+  out=$(uv run -q --project "$(dirname "$E2E_LIB")/../lint" bstack-lint "$dir" --all --config "$config" \
+    --rule testing/feature-file-name --rule testing/scenario-area-is-file --rule testing/feature-split-at-30 2>&1) \
+    || { echo "$out"; fail "the scenarios on main break the layout of the testing handbook"; }
+  rm -f "$config"
+  echo "feature files: $(cd "$dir" && find spec -name '*.feature' | sort | tr '\n' ' ')"
+  echo "ADRs: $(cd "$dir" && ls docs/adr 2>/dev/null | tr '\n' ' ')"
+}
