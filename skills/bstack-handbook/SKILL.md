@@ -30,7 +30,7 @@ A task runs on one version from start to finish. A gap or a wrong entry is repor
 <!-- index:start -->
 | Handbook | Version | For | Applies to |
 | --- | --- | --- | --- |
-| [project](lifecycle/project.md) | 9 | leader | all |
+| [project](lifecycle/project.md) | 10 | leader | all |
 | [planning](lifecycle/planning.md) | 4 | leader | all |
 | [design](lifecycle/design.md) | 4 | worker | all |
 | [openapi](lifecycle/openapi.md) | 4 | worker | projects with an HTTP API |

@@ -1,4 +1,5 @@
-"""Paths that must, or must not, exist. `when` makes the check conditional on other paths existing."""
+"""Paths that must, or must not, exist. `when` makes the check conditional on other paths existing,
+and `allow` lists the paths a `forbid` pattern does not cover."""
 
 from ..globs import match
 
@@ -18,7 +19,7 @@ def run(rule, ctx):
         options = pattern if isinstance(pattern, list) else [pattern]
         if not any(_present(ctx, p) for p in options):
             yield ctx.finding(rule, f"{rule.message} Missing: {' or '.join(options)}")
-    for pattern in check.get("forbid") or []:
-        found = [f for f in ctx.repo.files if match(f, [pattern])]
-        if found:
-            yield ctx.finding(rule, f"{rule.message} Found {pattern} ({len(found)} files).", path=found[0])
+    allow = ctx.expand(check.get("allow") or [])
+    for path in ctx.repo.files:
+        if match(path, check.get("forbid") or []) and not match(path, allow):
+            yield ctx.finding(rule, f"{rule.message} Found {path}.", path=path)

@@ -19,7 +19,7 @@ The work is done when all of these hold.
 - Its acceptance criteria are a closed list, written before any check runs. For a change in behavior they are scenarios in `spec/`.
 - It took the path that [verification](../bstack-handbook/lifecycle/verification.md) gives it, and every check of that path passed on the commit that merged.
 - It is merged per [pull requests](../bstack-handbook/policies/pull-requests.md) and [authority](../bstack-handbook/policies/authority.md), and where the merge deploys, the changed behavior works live.
-- What it settled for later work is recorded per [project](../bstack-handbook/lifecycle/project.md), and what it found outside its scope is filed per [follow-ups](../bstack-handbook/policies/follow-ups.md).
+- An architecture decision it settled, if any, is an ADR in its PR, per [project](../bstack-handbook/lifecycle/project.md), and what it found outside its scope is filed per [follow-ups](../bstack-handbook/policies/follow-ups.md).
 
 ## On the way
 

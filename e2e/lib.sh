@@ -48,19 +48,36 @@ clone_main() {
   git clone -q "https://github.com/$1.git" "$MAIN"
 }
 
+# Every commit the work put on main, in the clone at $2, came through a merged PR: nothing, an ADR
+# included, was pushed to main directly.
+check_main_through_prs() {
+  local repo=$1 MAIN=$2 first base allowed c h direct=""
+  first=$(jq -r --arg r "$repo" '[.repos[$r].prs[] | select(.state=="MERGED")] | sort_by(.merged_at) | .[0].merge_commit // empty' "$STATE")
+  [ -n "$first" ] || return 0
+  base=$(git -C "$MAIN" rev-parse "$first^")
+  allowed=$(jq -r --arg r "$repo" '.repos[$r].prs[] | select(.state=="MERGED") | .merge_commit, .head_sha' "$STATE")
+  for c in $(git -C "$MAIN" rev-list --first-parent "$base..HEAD"); do
+    echo "$allowed" | grep -qx "$c" && continue
+    for h in $(echo "$allowed"); do git -C "$MAIN" merge-base --is-ancestor "$c" "$h" 2>/dev/null && continue 2; done
+    direct="$direct $(git -C "$MAIN" log -1 --format='%h %s' "$c")"
+  done
+  [ -z "$direct" ] || fail "$repo: pushed to main outside a PR:$direct"
+}
+
 # Whether the session's final report mentions a pattern, case-insensitively.
 report_mentions() { grep -qiE "$1" "$FINAL"; }
 
 # The scenarios in a clone are laid out as testing says: files named for a capability in kebab-case, and ids
-# that start with their file's path. The ADRs the work added are printed, for a reader to judge as choices.
+# that start with their file's path, and no document sits beside the code but the records project allows.
+# The ADRs the work added are printed, for a reader to judge as architecture decisions.
 check_spec_shape() {
   local dir=$1 features=spec/features config out
   [ -d "$dir/spec/features" ] || features=spec
   config=$(mktemp)
-  printf 'packs: [testing]\nfeatures: %s\n' "$features" > "$config"
+  printf 'packs: [testing, project]\nfeatures: %s\n' "$features" > "$config"
   out=$(uv run -q --project "$(dirname "$E2E_LIB")/../lint" bstack-lint "$dir" --all --config "$config" \
-    --rule testing/feature-file-name --rule testing/scenario-area-is-file --rule testing/feature-split-at-30 2>&1) \
-    || { echo "$out"; fail "the scenarios on main break the layout of the testing handbook"; }
+    --rule testing/feature-file-name --rule testing/scenario-area-is-file --rule testing/feature-split-at-30 --rule project/no-other-documents 2>&1) \
+    || { echo "$out"; fail "the scenarios or documents on main break the testing or project handbook"; }
   rm -f "$config"
   echo "feature files: $(cd "$dir" && find spec -name '*.feature' | sort | tr '\n' ' ')"
   echo "ADRs: $(cd "$dir" && ls docs/adr 2>/dev/null | tr '\n' ' ')"

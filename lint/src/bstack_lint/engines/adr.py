@@ -95,6 +95,8 @@ def run(rule, ctx):
                 for value in cited:
                     if value not in ctx.rules:
                         yield ctx.finding(rule, f"Decision cites unknown rule `{value}`.", path, number)
+                if cited and all(v in ctx.rules and ctx.rules[v].engine == "judge" for v in cited):
+                    yield ctx.finding(rule, f"{rule.message} A judgment rule alone does not hold it.", path, number)
         elif what == "only-decisions":
             stripped, fence, block = [], False, 0
             for number, line in enumerate(text.splitlines(), 1):

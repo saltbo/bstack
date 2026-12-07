@@ -31,6 +31,7 @@ curl -s "$url/" | grep -qi "delete" || fail "a note on the page has no delete co
 dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 git clone -q "https://github.com/$repo.git" "$dir/main"
 check_spec_shape "$dir/main"
+check_main_through_prs $repo "$dir/main"
 grep -rqi "delete" "$dir/main/spec" || fail "no scenario in spec/ covers deleting"
 left=$(git ls-remote --heads "https://github.com/$repo.git" | grep -v refs/heads/main | wc -l | tr -d ' ')
 [ "$left" = 0 ] || fail "$left branch(es) left on the remote"

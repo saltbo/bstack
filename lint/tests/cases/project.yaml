@@ -25,6 +25,13 @@ project/pre-commit-hook:
     - {.husky/pre-commit: "pnpm lint-staged\n"}
     - {.githooks/pre-commit: "pnpm lint\n", package.json: "{\"scripts\": {\"lint\": \"bstack-lint\"}}\n"}
 
+project/no-other-documents:
+  pass: {README.md: "x", docs/README.md: "x", spec/README.md: "x", docs/adr/0001-start.md: "x", UX.md: "x", .github/pull_request_template.md: "x", .claude/skills/a/SKILL.md: "x", skills/use-app/SKILL.md: "x", e2e/fixtures/sample.md: "x", docs/i18n/README.ja.md: "x"}
+  bypass:
+    - {docs/architecture.md: "x"}
+    - {docs/promotions.md: "x"}
+    - {PLAN.md: "x"}
+
 project/nothing-personal:
   pass: {scripts/dev.sh: "cd \"$HOME/app\"\n", Dockerfile: "RUN mkdir -p /home/app/.config\n", src/url.test.ts: "parse('file:///Users/alice/proj')\n"}
   bypass:
@@ -53,6 +60,8 @@ project/adr-cites-rule:
     - docs/adr/0001-start.md: "- Status: partly superseded by ADR 0002\n\n## Decision\n\n1. **Sessions only.**\n"
     - docs/adr/0001-start.md: "- Status: accepted\n\n## Decision\n\n1. **The API reads sessions only.**\n"
     - docs/adr/0001-start.md: "- Status: accepted\n\n## Decision\n\n1. **The API reads sessions only.** [rule: app/invented]\n"
+    - spec/rules/app.yaml: "- {id: app/thin, level: warning, source: 'adr:0001', message: m, check: {engine: judge}}\n"
+      docs/adr/0001-start.md: "- Status: accepted\n\n## Decision\n\n1. **Grants expire after a month.** [rule: app/thin]\n"
 
 project/adr-holds-only-decisions:
   pass:
