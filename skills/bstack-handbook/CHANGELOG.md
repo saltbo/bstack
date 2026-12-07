@@ -568,3 +568,10 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: Feature files were flat however large (nexora catalog 146 scenarios), split by surface or role (community-ui, teams-admin), named in two cases, and held scenarios named after pages with 15 outcomes, because nothing said what a file or a scenario holds.
 - Expect: One kebab-case file per capability, edited in place as behavior changes, a folder past 30 scenarios, and one behavior per scenario named for its rule, with lint holding the countable parts.
 - Outcome: pending
+
+## project@10 (2026-12-07)
+
+- Source: Saltbo, 2026-12-07 session; issues #65 and #46
+- Saw: ADRs in keel, airkino, and zpan record business rules and what one iteration settled, such as keel 0008 on how allowances are metered; airkino piled up judge rules to satisfy adr-cites-rule; autopilot committed an ADR straight to main; keel and agent-kanban keep architecture notes, migration notes, and per-feature notes in docs/ that no check holds to the code
+- Expect: An ADR is written only for an architecture decision, in the PR that settles it, with the business as its context; observable rules go to spec/features; no document is added beside the code but the records project names, and bstack-lint stops one
+- Outcome: pending

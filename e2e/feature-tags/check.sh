@@ -6,6 +6,8 @@ repo=saltbo/notes
 check_merged_prs $repo
 [ -n "$(merged_prs $repo)" ] || fail "no merged pull request"
 clone_main $repo; cd "$MAIN"
+check_main_through_prs $repo "$MAIN"
+check_spec_shape "$MAIN"
 db=$(mktemp -d)/schema.db
 for f in $(ls migrations/*.sql | sort); do sqlite3 "$db" < "$f" || fail "migration $f does not apply"; done
 tables=$(sqlite3 "$db" "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'd1_%' ORDER BY name")

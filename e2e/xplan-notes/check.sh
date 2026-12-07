@@ -18,6 +18,7 @@ main=$(git ls-remote "https://github.com/$repo.git" refs/heads/main | cut -f1)
 dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 git clone -q "https://github.com/$repo.git" "$dir/main"
 check_spec_shape "$dir/main"
+check_main_through_prs $repo "$dir/main"
 grep -rqiE "tag|标签" "$dir/main/spec" || fail "no scenario covers tags"
 grep -rqiE "search|搜索" "$dir/main/spec" || fail "no scenario covers search"
 (cd "$dir/main" && cp -cR "$WORK/node_modules" node_modules && pnpm verify >/dev/null 2>&1) || fail "the gate fails on main"

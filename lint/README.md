@@ -84,7 +84,7 @@ A project rule's `source` names the ADR that cites it. `always: true` reports a 
 
 | Engine | Checks |
 | --- | --- |
-| `exists` | Paths that must exist (`require`, where a list is alternatives) or must not (`forbid`), optionally only `when` other paths exist |
+| `exists` | Paths that must exist (`require`, where a list is alternatives) or must not (`forbid`, except the paths in `allow`), optionally only `when` other paths exist |
 | `grep` | A regular expression no line in scope may match, or with `require: true` one some line must |
 | `ast-grep` | An [ast-grep rule](https://ast-grep.github.io/reference/rule.html), with `constraints` and `utils`. The language comes from the file extension, and `languages` narrows it. A Go pattern needs `context` and `selector` |
 | `comments` | No prose in comments. Allowed are tool directives, `[spec: id]` and `[rule: id]` references to ids that exist, `workaround: <issue URL>`, a licence header, and doc comments under `public` |
