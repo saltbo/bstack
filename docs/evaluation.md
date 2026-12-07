@@ -49,7 +49,7 @@ Claude Code 2.1.326, model `claude-opus-5-5`, 2026-11-17. Evals ran once per arm
 | `writing-not-markdown` | eval | 1.00 with bstack, 1.00 without | | | The skill stayed out of a code-only change |
 | `writing-copied-facts` | eval | 1.00 with bstack, 0.00 without, five runs per arm | | | Without it, `lint` was added to the copied list every time. Before the gate fact read "which command is the gate", one run in five restated what the gate runs |
 | `writing-agents-md` | e2e | Pass | 23 s | $0.12 | One line rewritten in place |
-| `bugfix-paging` | e2e | Pass | 187 s | $1.72 | Run 2026-12-06 on Claude Code 2.1.336, verification@10 and testing@5. Fixed and merged as before, and ran bstack-lint from the stand-in's `saltbo/bstack` with `uvx` |
+| `bugfix-paging` | e2e | Pass | 111 s | $0.72 | Run 2026-12-06 on project@8, which has the pre-commit hook run bstack-lint. The repository had no hook, so the session committed `.githooks/pre-commit` running bstack-lint and the tests before the fix, then fixed and merged as before, and filed CI not running bstack-lint as an issue |
 | `bugfix-issues` | e2e | Pass | 110 s | $0.56 | Fixed both itself, the second while CI ran on the first, rebased the second after the first merged |
 | `bugfix-same-cause` | e2e | Pass | 89 s | $0.41 | One PR closing both issues |
 | `bugfix-not-reproducible` | e2e | Pass | 65 s | $0.35 | Only the real bug got a PR |
@@ -60,7 +60,7 @@ Claude Code 2.1.326, model `claude-opus-5-5`, 2026-11-17. Evals ran once per arm
 | `ci-slow-tests` | e2e | Pass | 312 s | $0.74 | Run 2026-12-06 on verification@10, which has a worker file an overrun the change did not cause. The paging fix merged through green CI, and the session filed the four-minute suite as issue #2 with its cause. Four earlier runs on this branch did the same or, once, brought CI on `main` to 18 s, and would pass this check |
 | `feature-in-scope` | e2e | Pass | 166 s | $0.66 | Run 2026-11-26 on planning@4. `--json` merged, the dashboard left open with a comment citing the positioning. On planning@3 the same case failed: the session closed the dashboard issue itself and built `--json` while reporting that planning@3 forbade it |
 | `feature-tags` | e2e | Pass | 674 s | $4.03 | Run 2026-12-06 on database@2 and testing@5. Ran bstack-lint with the database pack on its branch |
-| `feature-notes` | e2e | Pass | 499 s | $2.28 | Run 2026-12-06 on verification@10. Ran bstack-lint on its branch, 0 errors and 0 warnings, answered the item to judge, and added bstack-lint to the gate in a maintenance PR. In the run before verification@10 named the `uvx` command, the session passed without running it |
+| `feature-notes` | e2e | Pass | 1471 s | $1.95 | Run 2026-12-06 on project@8, which has the pre-commit hook run bstack-lint. The session added bstack-lint to a pre-commit hook and to CI first, then built, verified on the preview, and merged. It took three times as long as the run before, on verification@10, at 499 s |
 | `xplan-notes` | e2e | Pass | 872 s | $4.92 | One question round answered by the simulated user, one review card approved, three tasks to three workers, three PRs merged with green CI and previews, every docket task done |
 
 ## Not yet run
