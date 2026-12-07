@@ -188,9 +188,16 @@ class RepositoryRuleTests(unittest.TestCase):
             _, out = run(repo, "--base", "HEAD", "--rule", "testing/scenario-proved", "--format", "json")
             self.assertEqual(["testing/scenario-proved"], [f["rule"] for f in json.loads(out)["findings"]])
 
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_every_change_answers_for_a_missing_pre_commit_hook(self):
+        with Repository() as repo:
+            repo.write({"src/a.ts": "export const a = 1\n"})
+            repo.commit()
+            repo.write({"src/a.ts": "export const a = 2\n"})
+            _, out = run(repo, "--base", "HEAD", "--rule", "project/pre-commit-hook", "--format", "json")
+            self.assertEqual(["project/pre-commit-hook"], [f["rule"] for f in json.loads(out)["findings"]])
+            repo.write({".githooks/pre-commit": "uvx bstack-lint\n"})
+            _, out = run(repo, "--base", "HEAD", "--rule", "project/pre-commit-hook", "--format", "json")
+            self.assertEqual([], json.loads(out)["findings"])
 
 
 class OpenApiSourceTests(unittest.TestCase):
@@ -200,3 +207,7 @@ class OpenApiSourceTests(unittest.TestCase):
             repo.commit()
             code, _ = run(repo, "--all")
         self.assertEqual(code, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

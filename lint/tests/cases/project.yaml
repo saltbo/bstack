@@ -19,9 +19,11 @@ project/ui-records:
     - {src/app.tsx: "x", docs/UX.md: "x", docs/DESIGN.md: "x"}
 
 project/pre-commit-hook:
-  pass: {.husky/pre-commit: "pnpm lint-staged\n"}
+  pass: {.husky/pre-commit: "pnpm lint-staged\nuvx --from bstack-lint bstack-lint\n"}
   bypass:
-    - {.husky/commit-msg: "x"}
+    - {.husky/commit-msg: "uvx bstack-lint\n"}
+    - {.husky/pre-commit: "pnpm lint-staged\n"}
+    - {.githooks/pre-commit: "pnpm lint\n", package.json: "{\"scripts\": {\"lint\": \"bstack-lint\"}}\n"}
 
 project/nothing-personal:
   pass: {scripts/dev.sh: "cd \"$HOME/app\"\n", Dockerfile: "RUN mkdir -p /home/app/.config\n", src/url.test.ts: "parse('file:///Users/alice/proj')\n"}

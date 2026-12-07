@@ -19,11 +19,11 @@
 - id: project/pre-commit-hook
   level: error
   source: project@8
-  message: The repository has a pre-commit hook that runs the cheap checks.
-  check:
-    engine: exists
-    require:
-      - [.husky/pre-commit, lefthook.yml, lefthook.yaml, .lefthook.yml, .pre-commit-config.yaml, .githooks/pre-commit]
+  always: true
+  message: The repository has a pre-commit hook that runs bstack-lint.
+  fix: Add the hook with the command in the project handbook, in the hook file itself rather than behind a script.
+  scope: {include: [.husky/pre-commit, lefthook.yml, lefthook.yaml, .lefthook.yml, .pre-commit-config.yaml, .githooks/pre-commit]}
+  check: {engine: grep, require: true, pattern: "bstack-lint"}
 
 - id: project/nothing-personal
   level: error

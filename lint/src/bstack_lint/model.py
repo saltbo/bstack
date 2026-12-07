@@ -18,6 +18,7 @@ class Rule:
     exclude: list = field(default_factory=list)
     fix: str = ""
     origin: str = ""
+    always: bool = False
 
     @property
     def engine(self) -> str:

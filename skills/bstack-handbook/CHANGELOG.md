@@ -481,8 +481,8 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 ## project@8 (2026-12-06)
 
 - Source: conversation with Saltbo, 2026-12-06: bstack-lint
-- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
-- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed. Running the check was then asked of the worker in several handbooks, and a session that loaded none of them never ran it.
+- Expect: each checkable decision names a bstack-lint rule, and every repository's pre-commit hook runs bstack-lint, so no commit lands unchecked and no handbook has to ask for it.
 - Outcome: pending
 
 ## testing@3 (2026-12-06)

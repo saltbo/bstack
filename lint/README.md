@@ -10,9 +10,13 @@ By default it checks only the change since the merge base with the default branc
 
 ## Run
 
+A project runs it from its pre-commit hook, which every project has, so no one runs it by hand:
+
 ```bash
-uvx --from "git+https://github.com/saltbo/bstack@<commit>#subdirectory=lint" bstack-lint --base origin/main
+uvx --from "git+https://github.com/saltbo/bstack@<commit>#subdirectory=lint" bstack-lint
 ```
+
+CI runs the same command with `--base` set to the PR's base, which holds a commit made without the hook.
 
 | Option | Effect |
 | --- | --- |
@@ -76,7 +80,7 @@ A rule is YAML, in a pack under `src/bstack_lint/packs/` or in the project's `sp
     rule: {pattern: "$C.req.header('Authorization')"}
 ```
 
-A project rule's `source` names the ADR that cites it. `scope` takes globs and the placeholders `$tests`, `$features`, `$adr`, and `$public`. `fix` may say how to fix a finding.
+A project rule's `source` names the ADR that cites it. `always: true` reports a rule's findings on every change, even those the base already had, for a rule whose finding means the change was never checked, such as a missing pre-commit hook. `scope` takes globs and the placeholders `$tests`, `$features`, `$adr`, and `$public`. `fix` may say how to fix a finding.
 
 | Engine | Checks |
 | --- | --- |

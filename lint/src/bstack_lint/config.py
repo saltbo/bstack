@@ -79,7 +79,7 @@ def parse_rules(text: str, origin: str) -> list[Rule]:
         rules.append(Rule(
             id=item["id"], level=level, source=str(item["source"]), message=item["message"].strip(),
             check=item["check"], include=list(scope.get("include") or []), exclude=list(scope.get("exclude") or []),
-            fix=str(item.get("fix", "")).strip(), origin=origin,
+            fix=str(item.get("fix", "")).strip(), origin=origin, always=bool(item.get("always")),
         ))
     return rules
 

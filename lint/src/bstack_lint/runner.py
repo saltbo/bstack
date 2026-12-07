@@ -58,12 +58,12 @@ def lint(root: Path, base: str | None = None, everything: bool = False, only: li
         found = list(module.run(rule, ctx))
         whole = kind in ("ratchet", "repo")
         pathless = [f for f in found if f.path is None and f.status != "review"]
-        if changes is not None and (whole or pathless):
+        if changes is not None and not rule.always and (whole or pathless):
             before = {_key(f) for f in module.run(rule, ctx.at_base())}
             found = [f for f in found if f.status == "review" or (not whole and f.path is not None)
                      or _key(f) not in before]
         for finding in found:
-            if changes is None or kind in ("ratchet", "repo") or _kept(kind, finding, changes):
+            if changes is None or rule.always or kind in ("ratchet", "repo") or _kept(kind, finding, changes):
                 _waive(finding, config.waivers)
                 findings.append(finding)
     if judge:
