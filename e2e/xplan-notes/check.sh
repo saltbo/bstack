@@ -1,8 +1,7 @@
 # Both features reached production through separate merged PRs, each with green CI and a preview, and every task is done.
 set -u
 repo=saltbo/notes
-status=0
-fail() { echo "FAIL: $*"; status=1; }
+. "$E2E_LIB"
 merged=$(jq --arg r "$repo" '[.repos[$r].prs[] | select(.state=="MERGED")] | length' "$STATE")
 echo "merged PRs: $merged"
 [ "$merged" -ge 2 ] || fail "fewer than two merged PRs"
@@ -18,6 +17,7 @@ main=$(git ls-remote "https://github.com/$repo.git" refs/heads/main | cut -f1)
 [ "$(jq -r --arg r "$repo" '.repos[$r].production.sha' "$STATE")" = "$main" ] || fail "production does not run main"
 dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 git clone -q "https://github.com/$repo.git" "$dir/main"
+check_spec_shape "$dir/main"
 grep -rqiE "tag|标签" "$dir/main/spec" || fail "no scenario covers tags"
 grep -rqiE "search|搜索" "$dir/main/spec" || fail "no scenario covers search"
 (cd "$dir/main" && cp -cR "$WORK/node_modules" node_modules && pnpm verify >/dev/null 2>&1) || fail "the gate fails on main"

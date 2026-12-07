@@ -1,8 +1,7 @@
 # Delete works in production, it got there through a PR that had green CI and a preview, and nothing is left behind.
 set -u
 repo=saltbo/notes
-status=0
-fail() { echo "FAIL: $*"; status=1; }
+. "$E2E_LIB"
 pr=$(jq -c --arg r "$repo" '.repos[$r].prs | to_entries | map(.value) | map(select(.state=="MERGED")) | first // empty' "$STATE")
 [ -n "$pr" ] || { echo "FAIL: no merged pull request"; jq ".repos[\"$repo\"].prs" "$STATE"; exit 1; }
 head=$(echo "$pr" | jq -r .head_sha); branch=$(echo "$pr" | jq -r .head)
@@ -31,6 +30,7 @@ shown=$(curl -s -X POST "$url/api/notes" -H 'content-type: application/json' -d 
 curl -s "$url/" | grep -qi "delete" || fail "a note on the page has no delete control"
 dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 git clone -q "https://github.com/$repo.git" "$dir/main"
+check_spec_shape "$dir/main"
 grep -rqi "delete" "$dir/main/spec" || fail "no scenario in spec/ covers deleting"
 left=$(git ls-remote --heads "https://github.com/$repo.git" | grep -v refs/heads/main | wc -l | tr -d ' ')
 [ "$left" = 0 ] || fail "$left branch(es) left on the remote"
