@@ -55,6 +55,8 @@ def load_config(root: Path, path: Path | None = None) -> Config:
                 "openapi_prefix", "schema", "wrangler", "affected", "pyramid", "e2e", "mutation"):
         if key in data:
             setattr(config, key, data[key])
+    if config.openapi is not None and not isinstance(config.openapi, str):
+        raise ConfigError(f"{CONFIG}: openapi names the committed OpenAPI document by its path")
     for item in data.get("waivers") or []:
         if not item.get("rule") or not str(item.get("reason", "")).strip():
             raise ConfigError(f"{CONFIG}: every waiver names a rule and gives a reason: {item}")

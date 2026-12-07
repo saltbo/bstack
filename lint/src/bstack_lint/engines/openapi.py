@@ -1,5 +1,5 @@
-"""The API contract, read from the OpenAPI document named by `openapi` in spec/lint.yaml: a committed file, or
-`{run: <command>}` that prints it. A committed file lets a change be held only to the findings it adds.
+"""The API contract, read from the committed OpenAPI document named by `openapi` in spec/lint.yaml, so a change is
+held only to the findings it adds.
 
 assert: segments | plural-collections | no-verbs | canonical | no-version | no-generic-operations | query-names
 | property-names | create | delete | merge-patch | problem-json | problem-no-code | unauthorized-challenge
@@ -8,7 +8,6 @@ assert: segments | plural-collections | no-verbs | canonical | no-version | no-g
 
 import json
 import re
-import subprocess
 
 import yaml
 
@@ -33,13 +32,6 @@ def load(ctx):
     source = ctx.config.openapi
     if not source:
         return None, None
-    if isinstance(source, dict) and source.get("run"):
-        if ctx.repo.__class__.__name__ == "BaseRepo":
-            return None, None
-        result = subprocess.run(source["run"], shell=True, cwd=ctx.repo.root, capture_output=True, text=True)
-        if result.returncode != 0:
-            return {"__error__": (result.stdout + result.stderr).strip()[-400:]}, None
-        return json.loads(result.stdout), None
     text = ctx.repo.read(source)
     if not text:
         return None, source
@@ -113,9 +105,6 @@ def is_collection(path):
 def run(rule, ctx):
     doc, file = load(ctx)
     if doc is None:
-        return
-    if "__error__" in doc:
-        yield ctx.finding(rule, f"The OpenAPI document could not be produced: {doc['__error__']}")
         return
     d = Document(doc)
     what = rule.check["assert"]

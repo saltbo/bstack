@@ -191,3 +191,12 @@ class RepositoryRuleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OpenApiSourceTests(unittest.TestCase):
+    def test_the_contract_is_read_only_from_a_committed_document(self):
+        with Repository() as repo:
+            repo.write({"spec/lint.yaml": "packs: [openapi]\nopenapi: {run: node print-openapi.js}\n"})
+            repo.commit()
+            code, _ = run(repo, "--all")
+        self.assertEqual(code, 2)

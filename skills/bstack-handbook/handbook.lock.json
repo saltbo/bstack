@@ -57,7 +57,7 @@
   },
   "openapi": {
     "version": 4,
-    "hash": "240daa2e4efff354"
+    "hash": "031f45ca7ecbff7b"
   },
   "operate": {
     "version": 2,
@@ -97,7 +97,7 @@
   },
   "verification": {
     "version": 10,
-    "hash": "01a493913e812d29"
+    "hash": "549ec77c9d6c918c"
   },
   "versioning": {
     "version": 1,

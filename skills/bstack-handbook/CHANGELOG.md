@@ -516,15 +516,15 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 ## verification@10 (2026-12-06)
 
 - Source: conversation with Saltbo, 2026-12-06: bstack-lint
-- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed
-- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports
+- Saw: handbook decisions were prose that only a reviewer reading the diff could hold the code to, so violations of ADRs and of this handbook went unnoticed. A CI overrun was deferred whether the change caused it or found it.
+- Expect: each checkable decision names a bstack-lint rule, the gate runs it, and the worker fixes errors and answers warnings before it reports. A worker whose change made CI run over fixes it before merging, and files an overrun it found as a follow-up.
 - Outcome: pending
 
 ## openapi@4 (2026-12-06)
 
 - Source: conversation with Saltbo, 2026-12-06: bstack-lint
-- Saw: these decisions were held only by a reviewer reading the contract, the schema, or the Workers config
-- Expect: each checkable decision names a bstack-lint rule that reads the OpenAPI document, the schema the migrations build, or the wrangler config, and reports only what a change adds
+- Saw: these decisions were held only by a reviewer reading the contract, the schema, or the Workers config. A document printed by a command at lint time had no version on the base, so every existing finding was reported as new.
+- Expect: each checkable decision names a bstack-lint rule that reads the OpenAPI document, the schema the migrations build, or the wrangler config, and reports only what a change adds. The generated document is committed and CI fails when it is stale.
 - Outcome: pending
 
 ## database@2 (2026-12-06)
