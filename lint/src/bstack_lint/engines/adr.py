@@ -14,7 +14,6 @@ NAME = re.compile(r"^(\d{4})-[a-z0-9][a-z0-9-]*\.md$")
 STATUS = re.compile(r"^[-*]?\s*\**Status\**:?\**\s*:?\s*(\w+(?:\s+\w+)?)", re.I | re.M)
 STATUSES = {"proposed", "accepted", "superseded", "deprecated", "rejected"}
 SECTIONS = ["Context", "Decision", "Consequences"]
-POINT = re.compile(r"^(\d+\.|[-*])\s+")
 FOREIGN = [
     (re.compile(r"\b(GET|POST|PUT|PATCH|DELETE)\s+/\S+"), "an HTTP operation, which belongs in the API contract"),
     (re.compile(r"\b(CREATE|ALTER|DROP)\s+(TABLE|INDEX)\b", re.I), "DDL, which belongs in the schema"),
@@ -65,6 +64,8 @@ def run(rule, ctx):
             else:
                 numbers[m.group(1)].append(path)
         for number, paths in numbers.items():
+            if ctx.changes is not None:
+                paths.sort(key=lambda path: path in ctx.changes)
             for path in paths[1:]:
                 yield ctx.finding(rule, f"{rule.message} {number} is also {paths[0]}.", path)
         return
@@ -78,25 +79,9 @@ def run(rule, ctx):
             if status(text) not in STATUSES:
                 yield ctx.finding(rule, f"{rule.message} Status is one of {', '.join(sorted(STATUSES))}.", path)
         elif what == "cites-rule" and status(text) not in ("superseded", "deprecated", "rejected"):
-            decision = next((v for k, v in sections(text).items() if k.startswith("Decision")), [])
-            points, current = [], None
-            for number, line in decision:
-                if POINT.match(line):
-                    current = [number, line]
-                    points.append(current)
-                elif current and line.startswith((" ", "\t")):
-                    current[1] += " " + line
-                elif not line.strip():
-                    current = None
-            for number, line in points:
-                cited = [v for k, v, _ in references(line) if k == "rule"]
-                if not cited:
-                    yield ctx.finding(rule, rule.message, path, number)
-                for value in cited:
-                    if value not in ctx.rules:
-                        yield ctx.finding(rule, f"Decision cites unknown rule `{value}`.", path, number)
-                if cited and all(v in ctx.rules and ctx.rules[v].engine == "judge" for v in cited):
-                    yield ctx.finding(rule, f"{rule.message} A judgment rule alone does not hold it.", path, number)
+            for kind, value, number in references(text):
+                if kind == "rule" and value not in ctx.rules:
+                    yield ctx.finding(rule, f"Decision cites unknown rule `{value}`.", path, number)
         elif what == "only-decisions":
             stripped, fence, block = [], False, 0
             for number, line in enumerate(text.splitlines(), 1):

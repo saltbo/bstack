@@ -56,12 +56,10 @@ project/adr-cites-rule:
     spec/rules/app.yaml: "- {id: app/session-only, level: error, source: 'adr:0001', message: m, check: {engine: grep, pattern: Authorization}}\n"
     docs/adr/0001-start.md: "- Status: accepted\n\n## Decision\n\n1. **The API reads sessions only.** [rule: app/session-only]\n   No header is read.\n\n## Consequences\n\n- Agents are refused.\n"
     docs/adr/0002-old.md: "- Status: superseded\n\n## Decision\n\n1. Tokens.\n"
+    docs/adr/0003-choice.md: "- Status: accepted\n\n## Decision\n\n1. One service owns all writes.\n"
   bypass:
-    - docs/adr/0001-start.md: "- Status: partly superseded by ADR 0002\n\n## Decision\n\n1. **Sessions only.**\n"
-    - docs/adr/0001-start.md: "- Status: accepted\n\n## Decision\n\n1. **The API reads sessions only.**\n"
-    - docs/adr/0001-start.md: "- Status: accepted\n\n## Decision\n\n1. **The API reads sessions only.** [rule: app/invented]\n"
-    - spec/rules/app.yaml: "- {id: app/thin, level: warning, source: 'adr:0001', message: m, check: {engine: judge}}\n"
-      docs/adr/0001-start.md: "- Status: accepted\n\n## Decision\n\n1. **Grants expire after a month.** [rule: app/thin]\n"
+    - docs/adr/0001-start.md: "- Status: partly superseded by ADR 0002\n\n## Decision\n\nSessions only. [rule: app/invented]\n"
+    - docs/adr/0001-start.md: "- Status: accepted\n\n## Decision\n\n1. Sessions only. [rule: app/invented]\n"
 
 project/adr-holds-only-decisions:
   pass:

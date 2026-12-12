@@ -1,1 +1,2 @@
 ignore: ["lint/tests/**"]
+tests: ["**/test_*.py", "evals/**/prompt.md", "evals/**/graders/*.md", "e2e/**/request.md"]

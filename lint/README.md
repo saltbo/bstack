@@ -1,6 +1,6 @@
 # bstack-lint
 
-`bstack-lint` holds a repository to what it says about itself: the scenarios in `spec/features/`, the rules its ADRs cite in `spec/rules/`, and the checkable decisions of the [handbook](../skills/bstack-handbook/SKILL.md). It prints one report of what a change breaks:
+`bstack-lint` holds a repository to what it says about itself: the scenarios in `spec/features/`, the project constraints in `spec/rules/`, and the checkable decisions of the [handbook](../skills/bstack-handbook/SKILL.md). It prints one report of what a change breaks:
 
 - **error**: a decision that a check can hold, broken. The run fails until it is fixed or waived.
 - **warning**: a default, or a check that can misfire. It is fixed or waived with a reason.
@@ -80,7 +80,7 @@ A rule is YAML, in a pack under `src/bstack_lint/packs/` or in the project's `sp
     rule: {pattern: "$C.req.header('Authorization')"}
 ```
 
-A project rule's `source` names the ADR that cites it. `always: true` reports a rule's findings on every change, even those the base already had, for a rule whose finding means the change was never checked, such as a missing pre-commit hook. `scope` takes globs and the placeholders `$tests`, `$features`, `$adr`, and `$public`. `fix` may say how to fix a finding.
+A project rule’s `source` names the constraint’s origin, such as a handbook entry or a project contract. An ADR may cite a rule with `[rule: id]`. The linter checks that the rule exists. `always: true` reports a rule's findings on every change, even those the base already had, for a rule whose finding means the change was never checked, such as a missing pre-commit hook. `scope` takes globs and the placeholders `$tests`, `$features`, `$adr`, and `$public`. `fix` may say how to fix a finding.
 
 | Engine | Checks |
 | --- | --- |
