@@ -48,6 +48,18 @@ class Repository:
 
 
 class RunnerTests(unittest.TestCase):
+    def test_duplicate_adr_is_reported_on_the_new_file_in_either_order(self):
+        for name in ("accounts", "tokens"):
+            with self.subTest(name=name), Repository() as repo:
+                repo.write({"spec/lint.yaml": "packs: [project]\n", "docs/adr/0031-secret.md": "x"})
+                repo.commit()
+                path = f"docs/adr/0031-{name}.md"
+                repo.write({path: "y"})
+                git(repo.root, "add", "-A")
+                code, report, _ = repo.lint("--base", "HEAD", "--rule", "project/adr-numbering")
+                self.assertEqual(1, code)
+                self.assertEqual([path], [f["path"] for f in report["findings"]])
+
     def test_a_change_is_judged_by_its_own_lines_only(self):
         with Repository() as repo:
             repo.write({"spec/lint.yaml": CONFIG, "src/a.ts": "// an old note\nexport const a = 1\n"})

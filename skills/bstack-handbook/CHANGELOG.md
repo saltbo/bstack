@@ -574,4 +574,18 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Source: Saltbo, 2026-12-07 session; issues #65 and #46
 - Saw: ADRs in keel, airkino, and zpan record business rules and what one iteration settled, such as keel 0008 on how allowances are metered; airkino piled up judge rules to satisfy adr-cites-rule; autopilot committed an ADR straight to main; keel and agent-kanban keep architecture notes, migration notes, and per-feature notes in docs/ that no check holds to the code
 - Expect: An ADR is written only for an architecture decision, in the PR that settles it, with the business as its context; observable rules go to spec/features; no document is added beside the code but the records project names, and bstack-lint stops one
+- Outcome: recurred in bonaysoft/airtrove#480 under project@10. The invitation ADR repeated the expiry scenario and its rule looked for a password initializer.
+
+## project@11 (2026-12-11)
+
+- Source: Saltbo and bonaysoft/airtrove#444, #480
+- Saw: A local implementation choice and a seven-day expiry acquired ADRs and rules to satisfy mandatory citations.
+- Expect: Only boundaries other work relies on earn an ADR. A decision and a check can each stand alone.
+- Outcome: pending
+
+## testing@7 (2026-12-11)
+
+- Source: Saltbo and bonaysoft/airtrove#480
+- Saw: Checking for a random password initializer passed even if invitations stopped counting against the member limit.
+- Expect: A blocking check rejects a violation and accepts a different implementation of the same constraint.
 - Outcome: pending

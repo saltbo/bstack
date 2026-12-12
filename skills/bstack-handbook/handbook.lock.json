@@ -68,8 +68,8 @@
     "hash": "1e8bd14f1c36ca38"
   },
   "project": {
-    "version": 10,
-    "hash": "61e0ad0ffff3f65c"
+    "version": 11,
+    "hash": "db8334a5e632b459"
   },
   "pull-requests": {
     "version": 4,
@@ -92,8 +92,8 @@
     "hash": "1a332d49e4ca8985"
   },
   "testing": {
-    "version": 6,
-    "hash": "828c3b89ff4b4cb1"
+    "version": 7,
+    "hash": "0b24bde75a9cd570"
   },
   "verification": {
     "version": 10,

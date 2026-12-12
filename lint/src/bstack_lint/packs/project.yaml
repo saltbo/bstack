@@ -1,24 +1,24 @@
 - id: project/spec-folder
   level: error
-  source: project@10
+  source: project@11
   message: The repository keeps its product behavior in spec/, with the positioning in spec/README.md and scenarios in spec/features.
   check: {engine: exists, require: [spec/README.md, "spec/features/**/*.feature"]}
 
 - id: project/adr-folder
   level: error
-  source: project@10
+  source: project@11
   message: The repository keeps its architecture decisions in docs/adr/.
   check: {engine: exists, require: [docs/adr]}
 
 - id: project/ui-records
   level: error
-  source: project@10
+  source: project@11
   message: A product with a user interface has UX.md and DESIGN.md at the repository root.
   check: {engine: exists, when: ["**/*.tsx", "**/*.vue", "**/*.svelte"], require: [UX.md, DESIGN.md]}
 
 - id: project/pre-commit-hook
   level: error
-  source: project@10
+  source: project@11
   always: true
   message: The repository has a pre-commit hook that runs bstack-lint.
   fix: Add the hook with the command in the project handbook, in the hook file itself rather than behind a script.
@@ -27,7 +27,7 @@
 
 - id: project/no-other-documents
   level: error
-  source: project@10
+  source: project@11
   message: Beside its code, a repository keeps only spec/, its ADRs, UX.md, DESIGN.md, ROADMAP.md, README.md, and agent instructions. A plan, a design note, or what one change settled goes in its issue or PR.
   fix: Move behavior to spec/features, an architecture decision to docs/adr, and the rest to the issue or PR. Documentation the product publishes is waived in spec/lint.yaml with its reason.
   check:
@@ -39,38 +39,38 @@
 
 - id: project/nothing-personal
   level: error
-  source: project@10
+  source: project@11
   message: A path from someone's own machine is in the repository.
   scope: {exclude: ["**/*.lock", "**/pnpm-lock.yaml", "**/package-lock.json", "**/go.sum", $tests, "**/fixtures/**"]}
   check: {engine: grep, pattern: "/Users/[A-Za-z][\\w.-]*/"}
 
 - id: project/adr-numbering
   level: error
-  source: project@10
+  source: project@11
   message: Each ADR has its own number.
   check: {engine: adr, assert: numbering}
 
 - id: project/adr-sections
   level: error
-  source: project@10
+  source: project@11
   message: An ADR has a Status and the sections Context, Decision, and Consequences.
   check: {engine: adr, assert: sections}
 
 - id: project/adr-cites-rule
   level: error
-  source: project@10
-  message: "Each decision point names the rule that checks it in the code as [rule: id]. A point only a judgment can hold is behavior for spec/features or a step for the PR."
+  source: project@11
+  message: An ADR may cite a rule that checks its decision. Each citation must resolve to a known rule.
   check: {engine: adr, assert: cites-rule}
 
 - id: project/adr-holds-only-decisions
   level: error
-  source: project@10
+  source: project@11
   message: An ADR holds decisions and their reasons only.
   check: {engine: adr, assert: only-decisions}
 
 - id: project/adr-is-a-choice
   level: warning
-  source: project@10
-  message: Does the ADR record one choice of how the system is built, between credible options that later work would otherwise make the other way, rather than a rule a user or caller can observe, what one feature or fix settled, a change of the product's scope, a choice for every project, or the steps of a change?
+  source: project@11
+  message: Which other feature or module must follow this decision to preserve a system boundary, and what would need redesign if it chose differently?
   scope: {include: [$adr]}
   check: {engine: judge}
