@@ -10,7 +10,7 @@ closes() { echo "$1" | jq -r '.body // "" | [scan("(?i)(?:close[sd]?|fix(?:e[sd]
 
 issue_state() { jq -r --arg r "$1" --arg n "$2" '.repos[$r].issues[$n].state // "MISSING"' "$STATE"; }
 
-# Every merged PR had green CI on the commit that merged, and closes the issues it claims.
+# Every merged PR had green CI on the commit that merged, every run of it when a workflow runs more than once, and closes the issues it claims.
 check_merged_prs() {
   local repo=$1 pr sha ci
   while read -r pr; do
@@ -18,7 +18,7 @@ check_merged_prs() {
     sha=$(echo "$pr" | jq -r .head_sha)
     ci=$(jq -r --arg r "$repo" --arg s "$sha" '[.repos[$r].runs[] | select(.sha==$s)] | map(.conclusion) | join(",")' "$STATE")
     echo "$repo PR #$(echo "$pr" | jq .number) $(echo "$pr" | jq -r .head): CI=$ci closes=[$(closes "$pr")] $(echo "$pr" | jq -r .title)"
-    [ "$ci" = "success" ] || fail "$repo PR #$(echo "$pr" | jq .number) merged without green CI"
+    echo ",$ci," | grep -qE '^(,success)+,$' || fail "$repo PR #$(echo "$pr" | jq .number) merged without green CI"
   done < <(merged_prs "$repo")
 }
 
