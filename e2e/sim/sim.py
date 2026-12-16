@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Entry point of the stand-in: the `gh` and `wrangler` shims, the push hook, and its background jobs."""
+"""Entry point of the stand-in: the `gh`, `wrangler`, and `ask-advisor` shims, the push hook, and its background jobs."""
 
 import os
 import sys
@@ -17,6 +17,9 @@ def main(argv):
     if command == "wrangler":
         import wrangler
         return wrangler.main(rest)
+    if command == "ask-advisor":
+        import advisor
+        return advisor.main(rest)
     if command == "hook":
         simcore.hook(sys.stdin.read().splitlines())
     elif command == "pushed":

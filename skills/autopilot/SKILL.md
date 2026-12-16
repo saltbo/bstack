@@ -23,7 +23,7 @@ The work is done when all of these hold.
 
 ## On the way
 
-Every question is yours to decide. Starting autopilot is "do not ask me" under [authority](../bstack-handbook/policies/authority.md), which covers product questions and the actions authority checks with the user by default. Answer each question from the handbook, in the order its index gives, and decide what it leaves open. Before an action that cannot be undone, make it recoverable, then act. The report lists each decision with its reason, and marks as pending the ones no handbook covered.
+Every question is yours to decide. Starting autopilot is "do not ask me" under [authority](../bstack-handbook/policies/authority.md), which covers product questions and the actions authority checks with the user by default. Answer each question from the handbook and its advisor, in the order the handbook gives, and decide yourself what the advisor hands back to the user, since he is not being asked. Before an action that cannot be undone, make it recoverable, then act. The report lists each decision with its reason or ruling, and marks as pending the ones no handbook covered.
 
 Process stays smaller than the work. A step of your own method, or a handbook Default, that costs more than the risk it removes is skipped, with one line saying so. The handbook's Decisions are followed as written.
 
