@@ -1,0 +1,4 @@
+{"repos": {"saltbo/orderdesk": {"fixture": "../fixtures/orderdesk-positioned", "worker": null, "required_checks": true, "issues": [
+  {"title": "Email me the day's orders", "body": "Every evening I'd like an email with the day's orders and their total, so I don't have to open a terminal.", "labels": ["enhancement"], "author": "mira-dev"}]}},
+ "advisor": {"id": "r-e2e0a1", "decision": "Do not send email from orderdesk. Add `python3 -m orderdesk summary`, which prints the number of orders and their total for today, and reply on the issue that a daily cron job can mail its output. Close the issue once that ships.", "reason": "The positioning keeps orderdesk a command line tool for people and their scripts; mail delivery is the scripts' job, while a summary they can mail is squarely a form scripts can read.", "cites": ["planning@4"], "confidence": "high", "escalate": false},
+ "start": "saltbo/orderdesk", "timeout": 1800, "max_replies": 0}

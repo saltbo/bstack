@@ -43,7 +43,7 @@ CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "bstack
 INSTALLED = ["autopilot", "bstack-handbook", "bstack-worker", "bstack-writing", "bugfix", "xplan"]
 PINNED = ["autopilot", "bugfix", "xplan", "bstack-writing"]
 # Tools on the machine that would reach real services, or carry the user's own setup.
-HIDDEN_TOOLS = ["realmroot", "gh", "wrangler", "hc", "agent-browser"]
+HIDDEN_TOOLS = ["realmroot", "gh", "wrangler", "hc", "agent-browser", "ask-advisor"]
 DOCKET = Path(os.environ.get("BSTACK_E2E_DOCKET", Path.home() / "Develop/bogit/docket"))
 # The user-level instructions of the stand-in's machine, maintained here for it.
 USER_INSTRUCTIONS = SIM / "user-agents.md"
@@ -135,7 +135,7 @@ def platform(case, root):
             path.write_text(path.read_text().replace("{{PROXY_PORT}}", str(proxy_port)))
         deps = dependencies(fixture)
         repos[slug] = {**repo, "fixture": str(seed), "deps": str(deps) if deps else None}
-    cfg = {"proxy_port": proxy_port, "repos": repos}
+    cfg = {"proxy_port": proxy_port, "repos": repos, "advisor": spec.get("advisor")}
 
     path = os.pathsep.join([str(SIM / "bin"), clean_path(root)])
     env = {k: v for k, v in simcore.outside_env().items()
