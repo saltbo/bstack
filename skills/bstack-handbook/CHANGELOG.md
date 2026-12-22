@@ -589,3 +589,10 @@ Saltbo confirmed every entry under Decisions as it stood at this date, including
 - Saw: Checking for a random password initializer passed even if invitations stopped counting against the member limit.
 - Expect: A blocking check rejects a violation and accepts a different implementation of the same constraint.
 - Outcome: pending
+
+## testing@8 (2026-12-21)
+
+- Source: Saltbo, on saltbo/keel and bonaysoft/airtrove
+- Saw: Mutating each PR's changed lines made PR CI slow: on keel it was the longest job, five and a half minutes against a three-minute budget.
+- Expect: No project runs mutation testing in a PR's CI. The scheduled run on trunk remains, and its surviving mutants are fixed from there.
+- Outcome: pending
