@@ -1,6 +1,6 @@
 ---
 id: testing
-version: 7
+version: 8
 audience: worker
 applies: all
 ---
@@ -28,10 +28,10 @@ What tests a project has and how they are written. Who checks what, and when, is
   1. Run independent jobs in parallel. Cache toolchains, browsers, and system packages instead of installing them on every run. Skip the jobs a change cannot affect, such as the tests on a change to documentation only.
   2. Make the tests cheaper. Move each case to the cheapest layer that proves it, start an expensive fixture such as a server or a browser once per worker rather than once per test, and remove setup a test does not need. An end-to-end case walks one journey, signs in with a session stored by a setup project rather than through the form, and runs against the built app, because a development server compiles each page on its first visit. [rule: testing/e2e-case-size] [rule: testing/e2e-sign-in-once] [rule: testing/e2e-against-build]
   3. Run the end-to-end suite with several workers on one machine, each with its own database and ports. Shard it across machines only when it is lean and still does not fit, and say in the PR why it could not be made cheaper. Every shard pays for install and startup again, and sharding first spends more machines on slow tests and lets them keep growing. [rule: testing/e2e-parallel]
-- **A test earns its place by failing on a bug, which mutation testing measures and coverage does not.** (2026-09, 2026-12-06) [rule: testing/no-coverage-target] [rule: testing/mutant-survives] [rule: testing/test-checks-nothing] [rule: testing/test-adds-nothing]
+- **A test earns its place by failing on a bug, which mutation testing measures and coverage does not.** (2026-09, 2026-12-06, 2026-12-21) [rule: testing/no-coverage-target] [rule: testing/mutant-survives] [rule: testing/test-checks-nothing] [rule: testing/test-adds-nothing]
   - No coverage target unless the project declares one. Business logic is not reclassified or left to higher layers to get around one. A declared target is a waiver of the rule, with the target as its reason.
-  - Each PR mutates the lines it changed: `npx stryker run --mutate "$(bstack-lint --mutate --base origin/main)"` for TypeScript, skipped when that prints nothing, and `gremlins unleash --diff origin/main` for Go. A mutant no test fails on gets the assertion that catches it.
-  - Once a week a full run on trunk, with Stryker's `disableBail` and `perTest` coverage, is read by `bstack-lint --all`, which lists the tests that fail on no mutant and the tests whose every mutant a cheaper or stronger test also catches. They are strengthened or deleted. A PR's run mutates too little to judge a single test this way.
+  - Mutation testing runs only on a schedule, as a full run on trunk every day or every week, and never in a PR's CI or as a condition of merging, because it would lengthen the wait of every PR. Stryker runs with `disableBail` and `perTest` coverage for TypeScript, and gremlins for Go.
+  - `bstack-lint --all` reads its reports. A mutant no test fails on gets the assertion that catches it. A test that fails on no mutant, or whose every mutant a cheaper or stronger test also catches, is strengthened or deleted.
   - `mutation.reports` in `spec/lint.yaml` names where the reports are written.
 - **The gate runs the same commands locally and in CI**, so CI also runs the bstack-lint of the pre-commit hook in [project](project.md), with `--base` set to the PR's base, and holds a commit that skipped the hook. The rule packs and `spec/rules/` are the project's lint, so a project writes no lint script of its own for what they cover, and a check they lack is added as a rule in `spec/rules/`, or in a pack when it holds across projects. A blocking rule protects a lasting constraint. Prove it with a violation that fails and an equivalent refactor that passes. A name, a comment or a call can survive a violation and disappear in a refactor. When the constraint is about behavior, prove it with a test. Every suite writes a JUnit report, which bstack-lint reads for slow cases, and the gate fails on a missing one. (2026-09, 2026-12-06, 2026-12-11) [rule: testing/gate-runs-bstack-lint] [rule: testing/e2e-timing-report]
 - **Script names.** `test` runs unit tests and `test:e2e` runs end-to-end tests. No other test entry points. (2026-05-25) [rule: testing/script-names]
